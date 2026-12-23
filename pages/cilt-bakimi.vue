@@ -1,1 +1,1 @@
-<template><CatalogListing title="Cilt bakımı" description="Temizleme, nemlendirme ve güneş koruma adımlarını keşfet." keywords="temizleyici,tonik,serum,nemlendirici,güneş"/></template>
+<template><CatalogListing title="Cilt bakımı" description="Temizleme, nemlendirme ve güneş koruma adımlarını keşfet." :category-ids="['cleanser','toner','serum','moisturizer','sunscreen']"/></template>

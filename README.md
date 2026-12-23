@@ -69,6 +69,14 @@ npm run preview
 
 Render kuralları `nuxt.config.ts` içindeki `routeRules` ile tanımlıdır. SSR katalog/detay HTML'ini sunucuda oluşturur; SSG sabit bilgilendirme/listeleri oluşturur; CSR arama, checkout, auth ve hesap alanlarında tarayıcıya bırakılır. `error.vue` genel hata ve 404 görünümünü sağlar.
 
+## Görsel düzen ve alışveriş akışı
+
+Mağaza düzeni; üst bilgilendirme şeridi, logo/arama/hesap/sepet alanı, kategori navigasyonu, büyük görselli kampanya hero'su, kategori görselleri, ürün koleksiyonları, marka vitrini ve çok sütunlu yardım footer'ından oluşur. Renk paleti beyaz, siyah ve sıcak açık nötr tonlarla sınırlıdır. Kategori görselleri `public/images/` altındaki makyaj, dudak, göz, cilt bakımı, parfüm ve saç/vücut fotoğraflarına bağlanır.
+
+Kart ve ürün detayından sepete ekleme, mini sepet, adet kontrolü, kaldırma ve alt toplam aynı Pinia cart store'unu kullanır. Tarayıcıdaki `luna-cart` anahtarı sepeti yenilemeler arasında saklar. Marka ve maksimum fiyat filtreleri birlikte uygulanır; filtre temizleme bunları varsayılan sıralamaya döndürür. Kategori sayfaları katalog kategori kimlikleriyle süzülür, API'de `featured`, fiyat ve puan sıralaması ile sayfalama desteklenir. Giriş/kayıt doğrulama yapar; Firebase yapılandırması yokken demo modu gerçek oturum açtığını söylemez.
+
+Son görsel düzen değişikliklerinde Nuxt ana sayfası, kategori sayfası ve yerel ürün görseli yerel HTTP yanıtı ile kontrol edildi. Temel kullanıcı tıklamalarının her cihazda uçtan uca tarayıcı testi yapılmadı.
+
 ### Layout eşlemesi
 
 | Layout | Sayfalar |

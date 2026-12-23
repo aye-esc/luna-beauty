@@ -80,6 +80,7 @@ function optionalPrice(value: unknown): number | undefined {
 }
 
 function sortProducts(products: Product[], sort: string | undefined): Product[] {
+  if (sort === 'featured') return [...products].sort((a, b) => Number(b.bestseller) - Number(a.bestseller) || Number(b.featured) - Number(a.featured) || b.reviewCount - a.reviewCount)
   if (sort === 'price-asc') return [...products].sort((a, b) => a.price - b.price)
   if (sort === 'price-desc') return [...products].sort((a, b) => b.price - a.price)
   if (sort === 'rating') return [...products].sort((a, b) => b.rating - a.rating)
