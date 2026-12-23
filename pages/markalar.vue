@@ -1,0 +1,2 @@
+<script setup lang="ts">usePageSeo('Markalar','Luna Beauty kataloğundaki güzellik markalarını keşfet.');const {data,pending,error}=await useCatalog().brands()</script>
+<template><PageIntro eyebrow="LUNA BEAUTY" title="Markaları keşfet" description="Güzellik dünyasından seçilmiş markalara göz at."/><UiLoading v-if="pending"/><UiNotice v-else-if="error" tone="error">Markalar yüklenemedi. API bağlantısını kontrol edin.</UiNotice><div v-else class="brand-grid brand-grid--large"><BrandPill v-for="brand in data?.data ?? []" :key="brand.id" :brand="brand"/></div></template>

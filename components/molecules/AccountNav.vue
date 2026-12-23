@@ -1,0 +1,2 @@
+<script setup lang="ts">const links = [{to:'/hesabim/profil',label:'Profilim'},{to:'/hesabim/siparislerim',label:'Siparişlerim'},{to:'/hesabim/adreslerim',label:'Adreslerim'},{to:'/hesabim/favorilerim',label:'Favorilerim'},{to:'/hesabim/yorumlarim',label:'Yorumlarım'}]</script>
+<template><nav class="account-nav"><NuxtLink v-for="link in links" :key="link.to" :to="link.to">{{ link.label }}</NuxtLink></nav></template>

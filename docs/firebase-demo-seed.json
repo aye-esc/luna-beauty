@@ -1,0 +1,17 @@
+{
+  "note": "Şablon örneğidir. Gerçek kullanıcı hesabı veya Firestore seed verisi değildir; kullanıcı parolası içermez.",
+  "testUser": {
+    "email": "demo@example.invalid",
+    "password": "Firebase Console veya Authentication Emulator üzerinden ayrı oluşturulmalıdır.",
+    "userId": "Firebase tarafından üretilen UID ile değiştirin"
+  },
+  "sampleOrder": {
+    "collection": "orders",
+    "documentId": "emulator-test-order",
+    "userId": "testUser.userId ile aynı UID",
+    "status": "demo",
+    "items": [],
+    "total": 0,
+    "note": "Yalnızca Firebase Emulator veya kendi test projenizde elle oluşturun."
+  }
+}

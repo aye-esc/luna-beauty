@@ -1,0 +1,2 @@
+<script setup lang="ts">const benefits = [{icon:'✧',title:'Özenle seçildi',detail:'Her rutine uygun keşifler'},{icon:'↗',title:'Kolay keşif',detail:'Markalar ve kategoriler bir arada'},{icon:'♡',title:'Kendine zaman ayır',detail:'Günlük bakımına küçük bir mola'}]</script>
+<template><section class="benefits-row"><BenefitItem v-for="benefit in benefits" :key="benefit.title" v-bind="benefit"/></section></template>

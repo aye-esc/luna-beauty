@@ -1,0 +1,2 @@
+<script setup lang="ts">import type { ApiList, Product } from '~/types/catalog'; usePageSeo('Kampanyalar','Demo seçkisindeki öne çıkarılmış güzellik ürünlerini keşfet.');const config=useRuntimeConfig(); const {data,pending,error}=await useFetch<ApiList<Product>>('/campaigns',{baseURL:String(config.public.apiBase)})</script>
+<template><PageIntro eyebrow="DEMO SEÇKİSİ" title="Kampanyalar" description="Kampanya alanında öne çıkarılmış örnek ürünleri keşfet."/><UiLoading v-if="pending"/><CampaignGrid v-else :products="data?.data ?? []" :error="Boolean(error)"/></template>

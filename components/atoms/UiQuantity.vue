@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{ modelValue: number }>(); const emit = defineEmits<{ 'update:modelValue': [value: number] }>()</script>
+<template><div class="quantity"><button type="button" aria-label="Azalt" @click="emit('update:modelValue', Math.max(1, modelValue - 1))">−</button><span>{{ modelValue }}</span><button type="button" aria-label="Artır" @click="emit('update:modelValue', modelValue + 1)">+</button></div></template>

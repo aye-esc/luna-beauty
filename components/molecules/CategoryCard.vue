@@ -1,0 +1,2 @@
+<script setup lang="ts">import type { CatalogCategory } from '~/types/catalog'; defineProps<{ category: CatalogCategory }>()</script>
+<template><NuxtLink class="category-card" :to="`/${category.id === 'makeup' ? 'makyaj' : category.id === 'fragrance' ? 'parfum' : category.id === 'hair-body' ? 'sac-bakimi' : 'cilt-bakimi'}`"><span>0{{ category.productCount > 0 ? category.productCount : 1 }}</span><strong>{{ category.name }}</strong><small>Keşfet →</small></NuxtLink></template>

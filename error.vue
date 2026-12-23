@@ -1,0 +1,2 @@
+<script setup lang="ts">const props=defineProps<{error:{statusCode:number;statusMessage?:string}}>();const title=computed(()=>props.error.statusCode===404?'Sayfa bulunamadı':'Bir sorun oluştu');function home(){clearError({redirect:'/'})}</script>
+<template><main class="error-page"><UiLogo/><span class="eyebrow">{{ error.statusCode }}</span><h1>{{ title }}</h1><p>{{ error.statusCode===404?'Aradığın sayfa bu mağazada yok.':'İstek tamamlanamadı. Biraz sonra yeniden deneyebilirsin.' }}</p><UiButton @click="home">Ana sayfaya dön</UiButton></main></template>

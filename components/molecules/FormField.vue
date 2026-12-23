@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{ label: string; type?: string; placeholder?: string; modelValue: string; required?: boolean }>(); const emit = defineEmits<{ 'update:modelValue': [value: string] }>()</script>
+<template><UiField :label="label" :for-id="label.toLowerCase().replaceAll(' ', '-')"><UiInput :id="label.toLowerCase().replaceAll(' ', '-')" :model-value="modelValue" :type="type" :placeholder="placeholder" :required="required" @update:model-value="emit('update:modelValue', $event)" /></UiField></template>

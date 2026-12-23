@@ -1,0 +1,2 @@
+<script setup lang="ts">usePageSeo('İade ve değişim','Demo mağazada gerçek satış veya iade işlemi bulunmaz.')</script>
+<template><PageIntro eyebrow="BİLGİLENDİRME" title="İade ve değişim" description="Bu eğitim demosunda gerçek satış veya teslimat yapılmaz."/><UiNotice>Ödeme sağlayıcısı ve sipariş teslimatı bulunmadığından gerçek iade/değişim işlemi yapılamaz. Bu sayfa ticari koşul oluşturmaz.</UiNotice></template>

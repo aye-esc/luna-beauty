@@ -1,0 +1,2 @@
+<script setup lang="ts">usePageSeo('Kullanım koşulları','Luna Beauty eğitim demosunun kullanım kapsamı.')</script>
+<template><PageIntro eyebrow="BİLGİLENDİRME" title="Kullanım koşulları" description="Luna Beauty, Web Programlama dersi için hazırlanmış eğitim demosudur."/><section class="info-card"><p>Ürün, marka, fiyat, stok, puan ve kampanya verileri örnektir. Site gerçek satış, ödeme, gönderim veya ürün garantisi sunmaz. Gerçek Sephora hizmetleriyle bağlantısı yoktur.</p></section></template>
