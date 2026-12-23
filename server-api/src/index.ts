@@ -19,6 +19,8 @@ interface Product {
   featured: boolean
   bestseller: boolean
   campaign: boolean
+  originalPrice?: number
+  discountPercent?: number
 }
 
 interface CatalogCategory {
@@ -80,6 +82,7 @@ function optionalPrice(value: unknown): number | undefined {
 }
 
 function sortProducts(products: Product[], sort: string | undefined): Product[] {
+  if (sort === 'popular') return [...products].sort((a, b) => Number(b.bestseller) - Number(a.bestseller) || b.reviewCount - a.reviewCount)
   if (sort === 'featured') return [...products].sort((a, b) => Number(b.bestseller) - Number(a.bestseller) || Number(b.featured) - Number(a.featured) || b.reviewCount - a.reviewCount)
   if (sort === 'price-asc') return [...products].sort((a, b) => a.price - b.price)
   if (sort === 'price-desc') return [...products].sort((a, b) => b.price - a.price)
@@ -88,10 +91,15 @@ function sortProducts(products: Product[], sort: string | undefined): Product[] 
   return products
 }
 
+function pricedProduct(product: Product): Product {
+  if (!product.campaign) return product
+  return { ...product, originalPrice: Math.round(product.price / 0.85), discountPercent: 15 }
+}
+
 function productListResponse(products: Product[], page: number, limit: number) {
   const start = (page - 1) * limit
   return {
-    data: products.slice(start, start + limit),
+    data: products.slice(start, start + limit).map(pricedProduct),
     meta: { total: products.length, page, limit, totalPages: Math.ceil(products.length / limit) }
   }
 }
@@ -103,12 +111,14 @@ app.get('/health', (_req: Request, res: Response) => {
 app.get('/products', (req: Request, res: Response) => {
   const category = queryText(req.query.category)
   const brand = queryText(req.query.brand)
+  const ids = queryText(req.query.ids)?.split(',').filter(Boolean)
   const sort = queryText(req.query.sort)
   const minPrice = optionalPrice(req.query.minPrice)
   const maxPrice = optionalPrice(req.query.maxPrice)
   const page = positiveInteger(req.query.page, 1, 1000)
   const limit = positiveInteger(req.query.limit, 100, 100)
   let products = catalog.products.filter((product) =>
+    (!ids || ids.includes(product.id)) &&
     (!category || product.categoryId === category || product.categorySlug === category) &&
     (!brand || product.brandId === brand) &&
     (minPrice === undefined || product.price >= minPrice) &&
@@ -129,7 +139,7 @@ app.get('/products/:id/related', (req: Request, res: Response) => {
   const related = catalog.products
     .filter((item) => item.id !== product.id && item.categoryId === product.categoryId)
     .slice(0, 8)
-  res.json({ data: related, meta: { total: related.length } })
+  res.json({ data: related.map(pricedProduct), meta: { total: related.length } })
 })
 
 app.get('/products/:id', (req: Request, res: Response) => {
@@ -139,7 +149,7 @@ app.get('/products/:id', (req: Request, res: Response) => {
     return
   }
 
-  res.json({ data: product })
+  res.json({ data: pricedProduct(product) })
 })
 
 app.get('/search', (req: Request, res: Response) => {
@@ -206,25 +216,25 @@ app.get('/brands/:brandId/products', (req: Request, res: Response) => {
 app.get('/campaigns', (_req: Request, res: Response) => {
   const products = catalog.products.filter((product) => product.campaign)
   res.json({
-    data: products.map((product) => ({ ...product, campaignLabel: 'Demo seçkisi', discountPercent: 15 })),
+    data: products.map(pricedProduct),
     meta: { total: products.length, notice: catalog.notice }
   })
 })
 
 app.get('/featured', (_req: Request, res: Response) => {
   const products = catalog.products.filter((product) => product.featured)
-  res.json({ data: products, meta: { total: products.length } })
+  res.json({ data: products.map(pricedProduct), meta: { total: products.length } })
 })
 
 app.get('/new-arrivals', (_req: Request, res: Response) => {
   const products = [...catalog.products].slice(-12).reverse()
-  res.json({ data: products, meta: { total: products.length } })
+  res.json({ data: products.map(pricedProduct), meta: { total: products.length } })
 })
 
 app.get('/bestsellers', (_req: Request, res: Response) => {
   const products = catalog.products.filter((product) => product.bestseller)
     .sort((a, b) => b.reviewCount - a.reviewCount)
-  res.json({ data: products, meta: { total: products.length } })
+  res.json({ data: products.map(pricedProduct), meta: { total: products.length } })
 })
 
 app.listen(port, () => {

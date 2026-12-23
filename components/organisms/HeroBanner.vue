@@ -1,1 +1,17 @@
-<template><section class="hero-banner"><div class="hero-banner__content"><span class="eyebrow">LUNA BEAUTY · GÜZELLİK RİTÜELİ</span><h1>Kendine ayırdığın zaman <em>güzelleşsin.</em></h1><p>Bakım, makyaj ve koku dünyasından yeni favorilerini keşfet.</p><div class="hero-actions"><NuxtLink class="button button--solid" to="/kampanyalar">Editörün seçtikleri</NuxtLink><NuxtLink class="hero-secondary-link" to="/markalar">Markaları keşfet <span aria-hidden="true">→</span></NuxtLink></div></div><div class="hero-banner__art"><img src="/images/skincare-set.jpg" alt="Cilt bakım ürünlerinden oluşan bir güzellik ritüeli"><div class="hero-image-caption"><span>SKINCARE EDIT</span><strong>Bakım ritüelini yenile</strong></div></div><span class="hero-index" aria-hidden="true">01 / 03</span></section></template>
+﻿<template>
+  <section class="hero-banner" aria-labelledby="home-hero-title">
+    <div class="hero-banner__content">
+      <span class="eyebrow">LUNA BEAUTY · GÜZELLİK KEŞİFLERİ</span>
+      <h1 id="home-hero-title">Güzellik ritüelini <em>keşfet.</em></h1>
+      <p>Bakım, makyaj ve koku dünyasından sana uygun yeni favorileri bul.</p>
+      <div class="hero-actions">
+        <NuxtLink class="button button--solid" to="/kampanyalar">Özel fiyatları gör</NuxtLink>
+        <NuxtLink class="hero-secondary-link" to="/markalar">Markaları keşfet <span aria-hidden="true">→</span></NuxtLink>
+      </div>
+    </div>
+    <NuxtLink class="hero-banner__art" to="/cilt-bakimi" aria-label="Cilt bakım ürünlerini keşfet">
+      <img src="/images/skincare-set.jpg" alt="Yerel olarak saklanan cilt bakım ürünleri" fetchpriority="high">
+      <div class="hero-image-caption"><span>SKINCARE EDIT</span><strong>Bakım rutinine yeni bir adım</strong></div>
+    </NuxtLink>
+  </section>
+</template>

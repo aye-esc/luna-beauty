@@ -24,7 +24,7 @@ export const useCartStore = defineStore('cart', {
     remove(id: string) {
       this.lines = this.lines.filter((item) => item.product.id !== id)
     },
-    clear() {
+    clearCart() {
       this.lines = []
     },
     restore(lines: CartLine[]) { this.lines = lines }

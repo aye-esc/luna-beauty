@@ -2,14 +2,19 @@
 import type { ApiList, Product } from '~/types/catalog'
 const props = defineProps<{ title: string; description: string; category?: string; categoryIds?: string[]; keywords?: string }>()
 usePageSeo(props.title, props.description)
-const { data, pending, error } = await useProducts('/products?limit=100')
-const { data: brandData } = await useCatalog().brands()
 const sort = ref('featured')
 const brandId = ref('')
 const maxPrice = ref(4500)
 const page = ref(1)
 const pageSize = 12
 const ui = useUiStore()
+const endpoint = computed(() => {
+  const query = new URLSearchParams({ limit: '100', sort: sort.value, maxPrice: String(maxPrice.value) })
+  if (brandId.value) query.set('brand', brandId.value)
+  return `/products?${query.toString()}`
+})
+const { data, pending, error } = await useProducts(endpoint)
+const { data: brandData } = await useCatalog().brands()
 const products = computed(() => {
   let list = data.value?.data ?? []
   if (props.category) list = list.filter((product) => product.categoryId === props.category || product.categorySlug === props.category)
@@ -20,10 +25,6 @@ const products = computed(() => {
   }
   if (brandId.value) list = list.filter((product) => product.brandId === brandId.value)
   list = list.filter((product) => product.price <= maxPrice.value)
-  if (sort.value === 'featured') list = [...list].sort((a, b) => Number(b.bestseller) - Number(a.bestseller) || Number(b.featured) - Number(a.featured) || b.reviewCount - a.reviewCount)
-  if (sort.value === 'price-asc') list = [...list].sort((a, b) => a.price - b.price)
-  if (sort.value === 'price-desc') list = [...list].sort((a, b) => b.price - a.price)
-  if (sort.value === 'rating') list = [...list].sort((a, b) => b.rating - a.rating)
   return list
 })
 const pageCount = computed(() => Math.max(1, Math.ceil(products.value.length / pageSize)))

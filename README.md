@@ -1,4 +1,4 @@
-﻿# Luna Beauty — Web Programlama dönem projesi
+# Luna Beauty — Web Programlama dönem projesi
 
 Luna Beauty, Sephora Türkiye'nin kategori ve ürün mağazası düzeninden esinlenen, özgün görsel kimliği olan eğitim amaçlı kozmetik e-ticaret demosudur. Gerçek Sephora API'si, gerçek mağaza stoğu ve ödeme sistemi kullanılmaz. Ürün, fiyat, stok, puan ve kampanya verileri örnektir.
 
@@ -43,10 +43,11 @@ npm run preview
 | `/cilt-bakimi` | default | SSR | Cilt bakım kataloğu |
 | `/sac-bakimi` | default | SSR | Saç bakım kataloğu |
 | `/arama?q=...` | default | CSR | Debounce önerileri, API arama, sıralama ve sayfalama |
+| `/ozel-setler` | default | SSR | API aramasından özel set ürünleri |
 | `/urun/[id]` | default | SSR | API ürün detayı, ilgili ürünler ve sepete ekleme |
 | `/markalar` | default | SSG | API'den marka listesi |
 | `/marka/[slug]` | default | SSR | Marka ürünleri |
-| `/kampanyalar` | default | SSG | API demo kampanya seçkisi; fiyata indirim uygulamaz |
+| `/kampanyalar` | default | SSG | API kampanya seçkisi; demo %15 indirim, eski ve yeni fiyat gösterimi |
 | `/sepet` | default | SSR | Sepet satırları, adet ve çıkarma |
 | `/odeme` | checkout | CSR | Adres → kargo → demo ödeme adımları |
 | `/siparis-onayi` | checkout | CSR | Bu tarayıcıda oluşturulmuş demo sipariş özeti |
@@ -73,7 +74,7 @@ Render kuralları `nuxt.config.ts` içindeki `routeRules` ile tanımlıdır. SSR
 
 Mağaza düzeni; üst bilgilendirme şeridi, logo/arama/hesap/sepet alanı, kategori navigasyonu, büyük görselli kampanya hero'su, kategori görselleri, ürün koleksiyonları, marka vitrini ve çok sütunlu yardım footer'ından oluşur. Renk paleti beyaz, siyah ve sıcak açık nötr tonlarla sınırlıdır. Kategori görselleri `public/images/` altındaki makyaj, dudak, göz, cilt bakımı, parfüm ve saç/vücut fotoğraflarına bağlanır.
 
-Kart ve ürün detayından sepete ekleme, mini sepet, adet kontrolü, kaldırma ve alt toplam aynı Pinia cart store'unu kullanır. Tarayıcıdaki `luna-cart` anahtarı sepeti yenilemeler arasında saklar. Marka ve maksimum fiyat filtreleri birlikte uygulanır; filtre temizleme bunları varsayılan sıralamaya döndürür. Kategori sayfaları katalog kategori kimlikleriyle süzülür, API'de `featured`, fiyat ve puan sıralaması ile sayfalama desteklenir. Giriş/kayıt doğrulama yapar; Firebase yapılandırması yokken demo modu gerçek oturum açtığını söylemez.
+Kart ve ürün detayından sepete ekleme, header sepet bağlantısı, adet kontrolü, kaldırma ve alt toplam aynı Pinia cart store'unu kullanır. Ürün kartındaki hızlı bakış penceresi açıklama/fiyatı gösterir ve sepete ekleme sunar. Tarayıcıdaki `luna-cart` anahtarı sepeti yenilemeler arasında saklar; localStorage işlemleri tek bir istemci eklentisinde yönetilir. Marka, maksimum fiyat ve sıralama seçimleri `/products` endpoint'ine iletilir ve birlikte uygulanır. Kategori sayfaları katalog kategori kimlikleriyle süzülür; API `featured`, popüler, fiyat ve puan sıralamasını destekler. Giriş/kayıt doğrulama yapar; Firebase yapılandırması yokken açıkça geçici yerel demo oturumu açar, buluta veya gerçek hesaba bağlanmaz. Özel set sayfası katalogdaki arama eşleşmelerini kullanır. Kampanya fiyatları ürünün katalog fiyatından sabit %15 demo kuralıyla hesaplanır; gerçek mağaza indirimi değildir.
 
 Son görsel düzen değişikliklerinde Nuxt ana sayfası, kategori sayfası ve yerel ürün görseli yerel HTTP yanıtı ile kontrol edildi. Temel kullanıcı tıklamalarının her cihazda uçtan uca tarayıcı testi yapılmadı.
 
@@ -168,3 +169,23 @@ Görseller `public/images/` altındadır ve uygulamanın fotoğraf gösterimi d�
 ## Kısa rapor taslağı
 
 En fazla iki sayfalık teslim raporu için [docs/rapor-taslagi.md](docs/rapor-taslagi.md) dosyasına bak. Firebase demo kullanıcı/örnek belge şablonu [docs/firebase-demo-seed.json](docs/firebase-demo-seed.json) içindedir; bu gerçek hesap veya canlı Firestore verisi değildir.
+
+
+### UTF-8 ve etkileşim doğrulama notu
+
+Nuxt HTML yanıtları `text/html;charset=utf-8`, Express JSON yanıtları `application/json; charset=utf-8` döndürür. Sepet ve checkout arayüzündeki Türkçe metinler UTF-8 olarak kaydedilir. Store aksiyonları `clearCart` ve `clearUser` adlarını kullanır; bu ayrım Vite'ın yanlış bir `clear` otomatik içe aktarımı üretmesini önler. Bu çalışma oturumunda izole tarayıcı erişim servisi kullanılamadığından sepet, hızlı bakış ve form tıklamaları uçtan uca doğrulanamadı; HTTP/derleme kontrolleri AI-LOG.md'de ayrı belirtilmiştir.
+
+## Son tasarım ve veri revizyonu
+
+Ana sayfa şimdi kampanya fiyatları, kategoriler, çok satanlar, Luna Beauty demo seçkisi, yeni eklenenler, son görüntülenenler, marka dizini, demo hizmet bilgileri ve bülten alanlarını bu sırayla sunar. Sayfada ürün koleksiyonları API'den gelir; kampanya, marka ve ürün detay bağlantıları mevcut rotaları kullanır. Görsel dili beyaz/siyah ağırlıklı ürün mağazası düzeninde tutuldu, kategoriye özel yerel görseller korundu.
+
+| Akış | Uygulama bağlantısı |
+|---|---|
+| Kampanya fiyatı | Express ürün yanıtları `originalPrice`, `price`, `discountPercent` döndürür. `ProductPrice` kart, ürün detayı ve hızlı bakışta aynı fiyatı gösterir. |
+| Son görüntülenenler | Ürün detayı `catalog` store'a ürün ID'si yazar; `luna-recent-products` en fazla 8 ID saklar; ana sayfa ID listesini API'den ürün olarak getirir. |
+| Hesap ve teslimat | Checkout, oturumdaki e-posta/adı ve Firebase varsa kayıtlı adresi kullanır. Hesap sahibi adresi seçebilir veya yeni adresi kaydetmeyi seçebilir. Adres defteri ekleme/düzenleme/silme sunar. |
+| Katalog özgünlüğü | Önceki örneklerde hedef mağazanın özel marka adıyla yazılmış 10 sentetik ürün, özgün Luna Beauty demo markasına taşındı. Toplam 100 ürün, 10 kategori ve 10 marka korunur. |
+
+Tarayıcıda sepet, hızlı bakış, demo giriş ve ödeme akışını doğrulamak için ayrı tarayıcı otomasyonuna ihtiyaç vardır. Bu revizyonun test sonuçları ve gerçek Firebase sınırı AI-LOG.md içinde kayıtlıdır.
+
+Son HTTP doğrulamasında Express'ten gelen ürün fiyat verisi Nuxt SSR HTML'inde de kontrol edildi: `/` 12 kart, `/makyaj` 12 kart, `/urun/demo-001` 8 ilgili kart ve ₺411 eski / ₺349 yeni fiyatla `%15` rozeti, `/marka/luna-beauty` 10 kart. Bu test, tarayıcı tıklama testi değildir. Firebase proje yapılandırması yoktur; canlı Auth/Firestore ve hesap sayfalarındaki etkileşim testi yapılmamıştır. Bu revizyon öncesi Git geçmişinde 2 commit vardı; entegre revizyon commit'iyle toplam 3'e çıkacak ve 50 hedefi için 47 commit eksik kalacaktır. 100 ürünün hepsinin JSON `image` yolu için karşılık gelen yerel dosyası testte bulundu.

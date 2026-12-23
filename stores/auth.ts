@@ -7,6 +7,6 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     setUser(user: User | null) { this.user = user; this.ready = true },
     setReady() { this.ready = true },
-    clear() { this.user = null; this.ready = true }
+    clearUser() { this.user = null; this.ready = true }
   }
 })

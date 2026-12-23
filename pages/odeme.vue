@@ -1,3 +1,8 @@
-﻿<script setup lang="ts">definePageMeta({layout:'checkout',middleware:['cart-not-empty']});usePageSeo('Demo ödeme','Adres, kargo ve demo ödeme adımlarını tamamla.')</script>
-<template><Breadcrumbs :items="[{label:'Sepet',to:'/sepet'},{label:'Demo Ã¶deme'}]"/><PageIntro title="Teslimat bilgileri" description="Ã–deme alÄ±nmayan eÄŸitim amaÃ§lÄ± sipariÅŸ akÄ±ÅŸÄ±."/><CheckoutPanel/></template>
-
+<script setup lang="ts">
+usePageSeo('Demo ödeme', 'Ödeme alınmayan eğitim amaçlı sipariş akışı.')
+</script>
+<template>
+  <Breadcrumbs :items="[{ label: 'Sepet', to: '/sepet' }, { label: 'Demo ödeme' }]" />
+  <PageIntro title="Teslimat bilgileri" description="Ödeme alınmayan eğitim amaçlı sipariş akışı." />
+  <CheckoutPanel />
+</template>

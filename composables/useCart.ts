@@ -23,13 +23,6 @@ export function useCart() {
     try { await setDoc(doc(firebase.db, 'carts', auth.user.id), { userId: auth.user.id, items: value, updatedAt: serverTimestamp() }) }
     catch { ui.toast('Sepet buluta kaydedilemedi.', 'error') }
   }, { deep: true })
-  onMounted(() => {
-    const saved = localStorage.getItem('luna-cart')
-    if (!saved) return
-    try { const parsed: unknown = JSON.parse(saved); if (Array.isArray(parsed)) cart.restore(parsed as CartLine[]) }
-    catch { localStorage.removeItem('luna-cart') }
-  })
-  watch(lines, (value) => { if (import.meta.client) localStorage.setItem('luna-cart', JSON.stringify(value)) }, { deep: true })
   function add(product: Product) { cart.add(product); ui.toast(`${product.name} sepete eklendi.`, 'success') }
-  return { lines, itemCount, subtotal, add, remove: cart.remove, setQuantity: cart.setQuantity, clear: cart.clear }
+  return { lines, itemCount, subtotal, add, remove: cart.remove, setQuantity: cart.setQuantity, clearCart: cart.clearCart }
 }

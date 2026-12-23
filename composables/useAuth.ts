@@ -8,13 +8,13 @@ export function useAuth() {
   const firebase = useNuxtApp().$firebase
 
   async function signIn(email: string, password: string): Promise<string | undefined> {
-    if (!firebase) return 'Firebase ayarları bulunamadı. Giriş servisi henüz etkin değil.'
+    if (!firebase) return 'Firebase ayarı yok. Aşağıdaki demo giriş düğmesini kullanabilirsin.'
     try { await signInWithEmailAndPassword(firebase.auth, email, password); return undefined }
     catch (error) { return authMessage(error) }
   }
 
   async function register(email: string, password: string, displayName: string): Promise<string | undefined> {
-    if (!firebase) return 'Firebase ayarları bulunamadı. Kayıt servisi henüz etkin değil.'
+    if (!firebase) return 'Firebase ayarı yok. Aşağıdaki demo kayıt düğmesini kullanabilirsin.'
     try {
       const credential = await createUserWithEmailAndPassword(firebase.auth, email, password)
       await updateProfile(credential.user, { displayName })
@@ -22,6 +22,12 @@ export function useAuth() {
       store.setUser({ id: credential.user.uid, email, displayName })
       return undefined
     } catch (error) { return authMessage(error) }
+  }
+
+  function startDemoSession(email: string, displayName = ''): void {
+    if (firebase) return
+    const safeName = displayName.trim() || email.split('@')[0] || 'Demo kullanıcı'
+    store.setUser({ id: 'demo-local', email: email.trim(), displayName: safeName })
   }
 
   async function resetPassword(email: string): Promise<string | undefined> {
@@ -32,7 +38,7 @@ export function useAuth() {
 
   async function logout(): Promise<void> {
     if (firebase) await signOut(firebase.auth)
-    store.clear()
+    store.clearUser()
   }
 
   function waitForReady(): Promise<void> {
@@ -42,7 +48,7 @@ export function useAuth() {
     })
   }
 
-  return { user, ready, isAuthenticated, signIn, register, resetPassword, logout, waitForReady }
+  return { user, ready, isAuthenticated, signIn, register, startDemoSession, resetPassword, logout, waitForReady }
 }
 
 function authMessage(error: unknown): string {

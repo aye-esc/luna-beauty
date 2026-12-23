@@ -16,6 +16,8 @@ export interface Product {
   featured: boolean
   bestseller: boolean
   campaign: boolean
+  originalPrice?: number
+  discountPercent?: number
 }
 
 export interface CatalogCategory {
