@@ -10,7 +10,7 @@
       </div>
     </div>
     <NuxtLink class="hero-banner__art" to="/cilt-bakimi" aria-label="Cilt bakım ürünlerini keşfet">
-      <img src="/images/skincare-set.jpg" alt="Yerel olarak saklanan cilt bakım ürünleri" fetchpriority="high">
+      <img src="/images/campaign-skincare.jpg" alt="Serum ve cilt bakım ritüeli" fetchpriority="high">
       <div class="hero-image-caption"><span>SKINCARE EDIT</span><strong>Bakım rutinine yeni bir adım</strong></div>
     </NuxtLink>
   </section>

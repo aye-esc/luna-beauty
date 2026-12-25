@@ -208,3 +208,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** New checkout orders now carry the product IDs used by review eligibility. Review creation checks the signed-in owner's non-cancelled order and product, uses a deterministic order/product document ID, and denies document updates while preserving owner deletion. Existing reviews and orders were not removed. The profile uses Auth displayName and a UID-scoped Firestore fallback.
 
 **Checks:** Purchase eligibility/duplicate regression tests passed 3/3; frontend, Express, and Vue TypeScript passed; API routes passed 13/13; build and generate passed (280 routes). Firestore rule emulator and live authenticated access were unavailable; simulated checkout is not proof of an actual payment.
+
+
+## 28. 2026-12-25 — Storefront visual refinement
+
+**Work:** Increased desktop storefront hierarchy and content scale across the header, hero, section headings, category tiles, product cards, campaign cards, and listing controls, with tablet/mobile overrides. Replaced repeated editorial imagery in the hero and campaign/discovery areas with distinct local skincare, fragrance, and makeup images. Added category variety where an existing local asset matches the category. Added source and license notes for the three Unsplash editorial images in `public/images/IMAGE-CREDITS.md`. Catalog product imagery and data were left unchanged to avoid falsely matching a product image to an unrelated brand or variant.
+
+**Checks:** Frontend Vue/TypeScript check and Express TypeScript check passed. Account isolation, form, and purchase-review tests passed (11 total). `npm.cmd run build` succeeded; Nitro still reports its cache-driver resolution warning. `npm.cmd run generate` succeeded with the API unavailable and prerendered 62 routes. A separate API-enabled run reached 280 prerendered routes, but the enclosing process returned exit code 1, so that run is not recorded as a clean successful command. No rendered desktop/mobile browser comparison was available.

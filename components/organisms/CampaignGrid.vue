@@ -3,12 +3,12 @@ import type { Product } from '~/types/catalog'
 
 defineProps<{ products: Product[]; error?: boolean }>()
 const cards = [
-  { title: 'Marka fırsatları', text: 'Katalogda kampanyası bulunan markaların gerçek ürünlerini keşfet.', image: '/images/lipstick.jpg', to: '/kampanyalar/marka-firsatlari', label: 'Markaları gör' },
-  { title: 'Cilt bakımı fırsatları', text: 'Temizleyici, serum, nemlendirici ve güneş koruyucu seçkisi.', image: '/images/skincare-set.jpg', to: '/kampanyalar/cilt-bakimi', label: 'Cilt bakımını keşfet' },
-  { title: 'Makyaj seçkisi', text: 'Makyaj, dudak ve göz kategorilerindeki kampanyalı ürünler.', image: '/images/lipstick.jpg', to: '/kampanyalar/makyaj', label: 'Makyajı keşfet' },
+  { title: 'Marka fırsatları', text: 'Katalogda kampanyası bulunan markaların gerçek ürünlerini keşfet.', image: '/images/campaign-fragrance.jpg', to: '/kampanyalar/marka-firsatlari', label: 'Markaları gör' },
+  { title: 'Cilt bakımı fırsatları', text: 'Temizleyici, serum, nemlendirici ve güneş koruyucu seçkisi.', image: '/images/campaign-skincare.jpg', to: '/kampanyalar/cilt-bakimi', label: 'Cilt bakımını keşfet' },
+  { title: 'Makyaj seçkisi', text: 'Makyaj, dudak ve göz kategorilerindeki kampanyalı ürünler.', image: '/images/campaign-lipstick.jpg', to: '/kampanyalar/makyaj', label: 'Makyajı keşfet' },
   { title: 'Set ve hediye fikirleri', text: 'Katalogda gerçekten set olarak tanımlanan ürünler.', image: '/images/skincare-set.jpg', to: '/kampanyalar/set-hediye', label: 'Setleri gör' },
-  { title: 'Yeni gelen keşifler', text: 'Kataloğa en son eklenen ürünlere göz at.', image: '/images/perfume.jpg', to: '/kampanyalar/yeni-gelenler', label: 'Yeni ürünleri gör' },
-  { title: 'Çok satanlar', text: 'Demo kataloğunda çok satan olarak işaretlenen ürünler.', image: '/images/cream-jar.jpg', to: '/kampanyalar/cok-satanlar', label: 'Çok satanları gör' }
+  { title: 'Yeni gelen keşifler', text: 'Kataloğa en son eklenen ürünlere göz at.', image: '/images/mascara.webp', to: '/kampanyalar/yeni-gelenler', label: 'Yeni ürünleri gör' },
+  { title: 'Çok satanlar', text: 'Demo kataloğunda çok satan olarak işaretlenen ürünler.', image: '/images/foundation.jpg', to: '/kampanyalar/cok-satanlar', label: 'Çok satanları gör' }
 ]
 </script>
 
