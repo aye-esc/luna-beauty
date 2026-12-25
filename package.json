@@ -6,6 +6,7 @@
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
+    "test:account-isolation": "node --experimental-strip-types --test tests/account-isolation.test.ts",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "api": "node --experimental-strip-types server-api/src/index.ts"
