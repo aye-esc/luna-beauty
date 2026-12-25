@@ -201,3 +201,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** The profile page now shows full name and email as separate labeled values. It uses Firebase Auth displayName first, then reads the matching UID-owned users/{uid} document when needed; demo profiles stay account-local. Registration already stores displayName on the Auth user and the UID-linked profile document, so existing registration data was left intact.
 
 **Checks:** TypeScript and Nuxt build passed. Firestore fallback could not be live-tested because the Firebase emulator/tooling is unavailable.
+
+
+## 27. 2026-12-25 — Purchase-gated reviews
+
+**Work:** New checkout orders now carry the product IDs used by review eligibility. Review creation checks the signed-in owner's non-cancelled order and product, uses a deterministic order/product document ID, and denies document updates while preserving owner deletion. Existing reviews and orders were not removed. The profile uses Auth displayName and a UID-scoped Firestore fallback.
+
+**Checks:** Purchase eligibility/duplicate regression tests passed 3/3; frontend, Express, and Vue TypeScript passed; API routes passed 13/13; build and generate passed (280 routes). Firestore rule emulator and live authenticated access were unavailable; simulated checkout is not proof of an actual payment.

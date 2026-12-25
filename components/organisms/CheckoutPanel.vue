@@ -120,6 +120,7 @@ async function submit(): Promise<void> {
       }
       const created = await addDoc(collection(firebase.db, 'orders'), {
         userId: user.id, items: cart.lines, subtotal: cart.subtotal, shippingCost: shippingCost.value,
+        purchasedProductIds: cart.lines.map((line) => line.product.id),
         total: total.value, address, shippingMethod: shipping.value,
         paymentMethod: 'simulated', status: 'created', createdAt: serverTimestamp()
       })
@@ -135,6 +136,7 @@ async function submit(): Promise<void> {
       const createdAt = new Date().toISOString()
       const order: Order = {
         id: `demo-${Date.now()}`, userId: user.id, items: [...cart.lines], subtotal: cart.subtotal,
+        purchasedProductIds: cart.lines.map((line) => line.product.id),
         shippingCost: shippingCost.value, total: total.value, shippingMethod: shipping.value,
         address, status: 'created', createdAt
       }

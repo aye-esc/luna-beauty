@@ -45,8 +45,10 @@ Her çalışma adımını `AI-LOG.md` dosyasına tarih, yapılan iş ve test son
 - Firebase etkinse sepet/favori belgeleri UID doküman kimliğiyle, adres/sipariş sorguları UID ile filtrelenir. Canlı Firebase ayarı bulunmadığında hiçbir Firebase işlemi yapılmış gibi anlatılmaz.
 - Kategori/ürün türü filtreleri Express kataloğunda bulunan categoryId değerlerini kullanır. Veride bulunmayan cilt tipi veya sosyal medya verisi filtresi eklenmez.
 - Kampanya detay rotaları gerçek API ürünlerinden seçilir; yeni gelenler ve çok satanlar kendi API listelerini kullanır.
-- Hesap izolasyonu regresyon komutu `npm.cmd run test:account-isolation`.
+- Purchase-review regression command: npm.cmd run test:purchase-reviews; form validation: npm.cmd run test:forms; account isolation: npm.cmd run test:account-isolation.
 - Adres ve checkout posta kodu girişleri yalnız beş rakam kabul eder; form doğrulaması kaydetme işleminden hemen önce tekrarlanır.
 - Sipariş ve review belgeleri yalnız belge sahibi UID tarafından okunup değiştirilebilir; demo review silme işlemi de aktif demo hesabı ile sınırlandırılır.
 - Molecule bileşenleri yalnızca prop ve event ile çalışır; API/store erişimleri organism katmanında yapılır. `ProductCard`, `CartItem` ve `SearchBox` bu kurala göre tutulur.
 - Ürün görseli ve varyantı katalogda yoksa arayüzde ürün medyası/varyantı uydurulmaz. Katalog puanları örnek veridir; yorumlar kullanıcı hesabına aittir.
+
+- Review oluşturma için kullanıcıya ait, ürünü içeren ve iptal edilmemiş sipariş gerekir. Sipariş purchasedProductIds alanı checkout'ta yazılır; Firestore kuralı UID, sipariş ve ürün eşleşmesini denetler. Checkout ödemesi simüle edildiği için gerçek tahsilat doğrulaması değildir.

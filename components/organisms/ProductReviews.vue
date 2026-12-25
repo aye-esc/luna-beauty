@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { Review } from '~/types/catalog'
+import type { Order, Review } from '~/types/catalog'
 import { readAccountData, writeAccountData } from '~/composables/useAccountStorage'
+import { nextReviewableOrder, reviewDocumentId, isReviewablePurchase } from '~/utils/purchaseReviews'
 
 const props = defineProps<{ productId: string; averageRating: number; reviewCount: number }>()
 const auth = useAuth()
@@ -10,33 +11,53 @@ const rating = ref(5)
 const title = ref('')
 const body = ref('')
 const reviews = ref<Review[]>([])
+const orders = ref<Order[]>([])
 const error = ref('')
 const notice = ref('')
 const pending = ref(false)
 const submitting = ref(false)
 let requestVersion = 0
+const hasPurchasedProduct = computed(() => orders.value.some((order) => isReviewablePurchase(order, props.productId)))
+const eligibleOrder = computed(() => nextReviewableOrder(orders.value, reviews.value, props.productId))
 
 async function loadReviews(): Promise<void> {
   const version = ++requestVersion
   const userId = auth.user.value?.id
   reviews.value = []
+  orders.value = []
   error.value = ''
   pending.value = true
   try {
     if (firebase && userId) {
-      const [{ collection, getDocs, query, where }, { Timestamp }] = await Promise.all([
-        import('firebase/firestore/lite'), import('firebase/firestore/lite')
+      const firestore = await import('firebase/firestore/lite')
+      const [result, orderResult] = await Promise.all([
+        firestore.getDocs(firestore.query(
+          firestore.collection(firebase.db, 'reviews'),
+          firestore.where('productId', '==', props.productId),
+          firestore.where('userId', '==', userId)
+        )),
+        firestore.getDocs(firestore.query(
+          firestore.collection(firebase.db, 'orders'),
+          firestore.where('userId', '==', userId)
+        ))
       ])
-      const result = await getDocs(query(collection(firebase.db, 'reviews'), where('productId', '==', props.productId), where('userId', '==', userId)))
       if (version !== requestVersion) return
       reviews.value = result.docs.map((item) => {
         const value = item.data()
-        const createdAt = value.createdAt instanceof Timestamp ? value.createdAt.toDate().toISOString() : String(value.createdAt ?? '')
+        const createdAt = value.createdAt instanceof firestore.Timestamp ? value.createdAt.toDate().toISOString() : String(value.createdAt ?? '')
         return { id: item.id, ...value, createdAt } as Review
       }).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      orders.value = orderResult.docs.map((item) => {
+        const value = item.data()
+        const createdAt = value.createdAt instanceof firestore.Timestamp ? value.createdAt.toDate().toISOString() : String(value.createdAt ?? '')
+        return { id: item.id, ...value, createdAt } as Order
+      })
       return
     }
-    if (userId) reviews.value = readAccountData<Review[]>(userId, 'reviews', []).filter((item) => item.productId === props.productId)
+    if (userId) {
+      reviews.value = readAccountData<Review[]>(userId, 'reviews', []).filter((item) => item.productId === props.productId)
+      orders.value = readAccountData<Order[]>(userId, 'orders', [])
+    }
   } catch {
     if (version === requestVersion) error.value = 'Ürün yorumları alınamadı. Daha sonra yeniden deneyin.'
   } finally {
@@ -55,6 +76,8 @@ watch(() => [props.productId, auth.user.value?.id ?? ''], () => {
 async function submit(): Promise<void> {
   const user = auth.user.value
   if (!user) { error.value = 'Yorum yazmak için önce giriş yap.'; return }
+  const purchase = eligibleOrder.value
+  if (!purchase) { error.value = 'Yorum yazmak için bu ürünü içeren, iptal edilmemiş bir siparişin olmalı.'; return }
   const cleanTitle = title.value.trim()
   const cleanBody = body.value.trim()
   if (cleanTitle.length < 3 || cleanBody.length < 10) {
@@ -70,6 +93,7 @@ async function submit(): Promise<void> {
     id: `review-${crypto.randomUUID()}`,
     productId: props.productId,
     userId: user.id,
+    orderId: purchase.id,
     rating: rating.value,
     title: cleanTitle,
     body: cleanBody,
@@ -77,14 +101,18 @@ async function submit(): Promise<void> {
   }
   try {
     if (firebase) {
-      const { addDoc, collection, serverTimestamp } = await import('firebase/firestore/lite')
-      const created = await addDoc(collection(firebase.db, 'reviews'), {
-        productId: review.productId, userId: review.userId, rating: review.rating,
+      const { doc, serverTimestamp, setDoc } = await import('firebase/firestore/lite')
+      review.id = reviewDocumentId(purchase.id, props.productId)
+      await setDoc(doc(firebase.db, 'reviews', review.id), {
+        productId: review.productId, userId: review.userId, orderId: purchase.id, rating: review.rating,
         title: review.title, body: review.body, createdAt: serverTimestamp()
       })
-      review.id = created.id
     } else {
       const saved = readAccountData<Review[]>(user.id, 'reviews', [])
+      if (saved.some((item) => item.orderId === purchase.id && item.productId === props.productId)) {
+        error.value = 'Bu siparişteki ürün için daha önce yorum yazdın.'
+        return
+      }
       writeAccountData(user.id, 'reviews', [...saved, review])
       notice.value = 'Demo yorumu bu hesabın tarayıcı depolamasında saklandı; başka hesaplarla paylaşılmaz.'
     }
@@ -127,12 +155,17 @@ async function remove(review: Review): Promise<void> {
     <form class="form-card review-form" @submit.prevent="submit">
       <h3>Deneyimini paylaş</h3>
       <p v-if="!auth.user.value">Yorum göndermek için <NuxtLink to="/giris">giriş yap</NuxtLink>.</p>
-      <label class="field"><span>Puan</span><select v-model.number="rating"><option v-for="value in [5, 4, 3, 2, 1]" :key="value" :value="value">{{ value }} / 5</option></select></label>
-      <FormField v-model="title" label="Yorum başlığı" required />
-      <label class="field"><span>Yorum</span><textarea v-model="body" minlength="10" maxlength="1200" required rows="4" /></label>
+      <UiNotice v-else-if="!pending && !hasPurchasedProduct">Yorum yazmak için önce bu ürünü içeren bir demo sipariş oluşturmalısın.</UiNotice>
+      <UiNotice v-else-if="!pending && !eligibleOrder">Bu ürünü içeren tüm uygun siparişler için zaten yorum yazdın.</UiNotice>
+      <UiNotice v-else-if="eligibleOrder" tone="success">Bu ürünü içeren siparişin doğrulandı. Yorumun bu siparişle eşleştirilecek.</UiNotice>
+      <fieldset class="review-fields" :disabled="pending || submitting || !auth.user.value || !eligibleOrder">
+        <label class="field"><span>Puan</span><select v-model.number="rating"><option v-for="value in [5, 4, 3, 2, 1]" :key="value" :value="value">{{ value }} / 5</option></select></label>
+        <FormField v-model="title" label="Yorum başlığı" required />
+        <label class="field"><span>Yorum</span><textarea v-model="body" minlength="10" maxlength="1200" required rows="4" /></label>
+      </fieldset>
       <UiNotice v-if="error" tone="error">{{ error }}</UiNotice>
       <UiNotice v-if="notice" tone="success">{{ notice }}</UiNotice>
-      <UiButton type="submit" :disabled="submitting || !auth.user.value">{{ submitting ? 'Kaydediliyor…' : 'Yorumu gönder' }}</UiButton>
+      <UiButton type="submit" :disabled="pending || submitting || !auth.user.value || !eligibleOrder">{{ submitting ? 'Kaydediliyor…' : 'Yorumu gönder' }}</UiButton>
     </form>
   </section>
 </template>

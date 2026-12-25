@@ -8,6 +8,7 @@
     "generate": "nuxt generate",
     "test:account-isolation": "node --experimental-strip-types --test tests/account-isolation.test.ts",
     "test:forms": "node --experimental-strip-types --test tests/form-validation.test.ts",
+    "test:purchase-reviews": "node --experimental-strip-types --test tests/purchase-reviews.test.ts",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "api": "node --experimental-strip-types server-api/src/index.ts"

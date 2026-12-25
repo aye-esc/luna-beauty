@@ -85,9 +85,17 @@ Tarayıcıda tıklama ve mobil/tablet etkileşim testleri, otomasyon hostu olmad
 ```powershell
 npx.cmd tsc --noEmit
 npx.cmd tsc --noEmit -p server-api/tsconfig.json
-`test:account-isolation` hesap izolasyonu ve beş haneli posta kodu için 4 test; `test:forms` e-posta, parola, gerekli alan, adres ve posta kodu kuralları için 4 test çalıştırır. API kontrolleri yerel Express sürecine HTTP isteği göndererek yapılır. `generate` öncesinde `npm.cmd run api` çalıştır.
+npm.cmd exec -- vue-tsc --noEmit
+npm.cmd run test:account-isolation
+npm.cmd run test:forms
+npm.cmd run test:purchase-reviews
+npm.cmd run build
+npm.cmd run generate
+```
 
-`test:account-isolation` hesap izolasyonu ve be? haneli posta kodu i?in 4 test; `test:forms` e-posta, parola, gerekli alan, adres ve posta kodu kurallar? i?in 4 test ?al??t?r?r. API kontrolleri yerel Express s?recine HTTP iste?i g?ndererek yap?l?r. `generate` ?ncesinde `npm.cmd run api` ?al??t?r.
+Hesap izolasyonu/posta kodu, form doğrulama ve satın alma temelli yorum testleri ilgili scriptlerde çalışır. API endpoint smoke kontrolü için Express'i npm.cmd run api ile başlatıp yerel HTTP uçlarını kontrol et; generate öncesinde de API çalışır durumda olmalıdır.
+
+Yorum gönderimi için giriş yapılmış hesaba ait, ürünü içeren ve iptal edilmemiş bir sipariş gerekir. Yeni siparişlerde purchasedProductIds alanı checkout sırasında yazılır; Firestore kuralı sipariş sahibini, ürünü ve deterministik sipariş/ürün review kimliğini kontrol eder. Ödeme bu eğitim projesinde simüle edilir; Firestore kuralı gerçek bir ödeme sağlayıcısından tahsilat kanıtlayamaz.
 
 ## Teslim dosyaları
 

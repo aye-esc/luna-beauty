@@ -252,6 +252,7 @@ img { display: block; max-width: 100%; }
 .search-suggestions p { padding: 10px; margin: 0; color: #777; }
 .review-form { display: grid; gap: 14px; max-width: 760px; margin-top: 24px; }
 .review-form h3, .review-form p { margin: 0; }
+.review-fields { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .review-form textarea { width: 100%; resize: vertical; border: 1px solid #d9d7d5; border-radius: 6px; padding: 12px; font: inherit; }
 .review-list { display: grid; gap: 12px; }
 .review-card { border: 1px solid #e7e5e4; border-radius: 10px; padding: 18px; background: #fff; }

@@ -62,6 +62,8 @@ export interface Order {
   id: string
   userId: string
   items: CartItem[]
+  /** Product ids copied at checkout for purchase-gated review rules. */
+  purchasedProductIds?: string[]
   subtotal: number
   shippingCost?: number
   shippingMethod?: 'standard' | 'express'
@@ -75,6 +77,8 @@ export interface Review {
   id: string
   productId: string
   userId: string
+  /** Missing on reviews saved before purchase verification was added. */
+  orderId?: string
   rating: number
   title: string
   body: string
