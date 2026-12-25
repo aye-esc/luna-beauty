@@ -18,6 +18,6 @@ Sayfalar Nuxt dosya tabanlı rotalarla kuruldu. Dört layout mağaza, auth, chec
 
 Yapay zekâ araçları mevcut projeyi inceleme, bileşen ve sayfa geliştirme, veri izolasyonunu gözden geçirme ve dokümantasyon hazırlama işlerinde yardımcı oldu. Öğrenci, kullanılan mimari kararları ve doğrulama sonuçlarını gözden geçirip savunabilmelidir. AI kullanım adımları `AI-LOG.md` içinde tutulur.
 
-Son denetimde frontend, Express ve Vue TypeScript kontrolleri; hesap izolasyonu/posta kodu testleri (4/4), form doğrulama testleri (4/4), 13 Express GET endpoint kontrolü, Nuxt build ve generate başarıyla tamamlandı. Generate 62 rota oluşturdu. Nitro build çıktısında cache-driver.js için çözümlenemeyen dış bağımlılık uyarısı kaldı.
+Son denetimde frontend, Express ve Vue TypeScript kontrolleri; hesap izolasyonu/posta kodu testleri (4/4), form doğrulama testleri (4/4), 13 Express GET endpoint kontrolü, Nuxt build ve generate başarıyla tamamlandı. Generate 280 rota oluşturdu. Nitro build çıktısında cache-driver.js için çözümlenemeyen dış bağımlılık uyarısı kaldı.
 
 Firebase yapılandırması bu yerel çalışma ortamındaki .env dosyasında mevcut; dosya depoya eklenmez. Salt okunur Auth isteği servise ulaştı, ancak bu bir kullanıcı girişi testi değildir. Firestore erişimi ve UID kurallarının canlı doğrulaması tamamlanmadı. Playwright kurulu olmadığından gerçek tarayıcı etkileşimi ve responsive test yapılmadı. 50 anlamlı Git commit koşulu karşılanmamıştır. Demo videosu öğrenci tarafından kaydedilmelidir.

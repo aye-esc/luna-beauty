@@ -173,3 +173,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** Updated the project report with current test/build results and the actual local Firebase probe limitations. Updated README verification commands, Firebase wording, and Git remote/commit status so it no longer describes the old 13-commit, no-remote state.
 
 **Checks:** `git diff --check` passed. Documentation claims match the checks recorded above; student name/date and the actual demo recording remain for the student to complete.
+
+
+## 23. 2026-12-25 — Final generate correction
+
+**Work:** The final generate run was performed with the Express API running and prerendered 280 routes. Updated the delivery report from the earlier API-unavailable 62-route result to this final result.
+
+**Checks:** Final API route smoke passed 13/13; final `npm.cmd run generate` succeeded and prerendered 280 routes. Nitro cache-driver resolution warning remains.
