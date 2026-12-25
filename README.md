@@ -85,12 +85,9 @@ Tarayıcıda tıklama ve mobil/tablet etkileşim testleri, otomasyon hostu olmad
 ```powershell
 npx.cmd tsc --noEmit
 npx.cmd tsc --noEmit -p server-api/tsconfig.json
-npm.cmd run test:account-isolation
-npm.cmd run build
-npm.cmd run generate
-```
+`test:account-isolation` hesap izolasyonu ve beş haneli posta kodu için 4 test; `test:forms` e-posta, parola, gerekli alan, adres ve posta kodu kuralları için 4 test çalıştırır. API kontrolleri yerel Express sürecine HTTP isteği göndererek yapılır. `generate` öncesinde `npm.cmd run api` çalıştır.
 
-`test:account-isolation` hesap izolasyonu ve beş haneli posta kodu doğrulaması için 4 test çalıştırır. `package.json` içinde ayrı `test:api` script’i yoktur; API kontrolleri yerel Express sürecine HTTP isteği göndererek yapılır. `generate` öncesinde `npm.cmd run api` çalıştır.
+`test:account-isolation` hesap izolasyonu ve be? haneli posta kodu i?in 4 test; `test:forms` e-posta, parola, gerekli alan, adres ve posta kodu kurallar? i?in 4 test ?al??t?r?r. API kontrolleri yerel Express s?recine HTTP iste?i g?ndererek yap?l?r. `generate` ?ncesinde `npm.cmd run api` ?al??t?r.
 
 ## Teslim dosyaları
 
@@ -101,4 +98,4 @@ npm.cmd run generate
 - `docs/rapor-taslagi.md`: teslimden önce öğrenci adı ve tarihi tamamlanacak kısa rapor.
 - `docs/demo-video-akisi.md`: 7 dakikalık sunum akışı ve gösterilecek kod dosyaları. PDF’nin resmi video süresi 3–5 dakika; gerekiyorsa kaydı bu sınıra göre kısalt. Video dosyasının kendisi değildir.
 
-Git geçmişinde 13 gerçek commit vardır; bu, 50 commit şartını karşılamaz. Git remote yapılandırılmamıştır. Gereksinim PDF’si yerel kaynak dosyasıdır ve depoya eklenmemelidir. Kurulum, test sonuçları ve sınırlar için bu dosyayı ve `AI-LOG.md` kaydını esas al.
+GitHub `origin` remote adresi tanımlıdır. Git geçmişinde 50 anlamlı commit hedefi bu teslim denetiminde karşılanmamıştır. Gereksinim PDF’si yerel kaynak dosyasıdır ve depoya eklenmemelidir. Kurulum, test sonuçları ve sınırlar için bu dosyayı ve `AI-LOG.md` kaydını esas al.
