@@ -152,3 +152,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** Fixed the `OrderHistory` fallback generic so orders retain their `Order[]` type, and reset the autocomplete request data with the declared `null` empty state. Verified all six Firebase public config entries are present in the local `.env` without printing or staging their values. A read-only Firebase Auth request reached the service. The read-only Firestore SDK request returned `invalid-argument`; the unauthenticated REST probe reached the endpoint (HTTP 400), so Firestore access and UID security rules are not confirmed.
 
 **Checks:** Frontend TypeScript, Express TypeScript, and `vue-tsc` passed. Account isolation/postal code tests passed 4/4. API route smoke passed 13/13. `npm run build` and `npm run generate` passed; generate prerendered 62 routes. Nitro still emits the unresolved `cache-driver.js` external dependency warning. No browser interaction test or authenticated Firestore test was run.
+
+
+## 20. 2026-12-25 ? Form validation regression coverage
+
+**Work:** Added automated coverage for email, password/confirmation, required/address, and Turkish postal-code validation. Added the `test:forms` package script.
+
+**Checks:** `npm.cmd run test:forms` passed 4/4.
