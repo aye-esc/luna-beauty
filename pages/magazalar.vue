@@ -1,0 +1,3 @@
+﻿<script setup lang="ts">usePageSeo('Mağazalar', 'Luna Beauty öğrenci projesi demo mağaza bilgilendirmesi.')
+</script>
+<template><PageIntro eyebrow="LUNA BEAUTY · DEMO" title="Mağazalar" description="Bu öğrenci projesinde fiziksel mağaza bulunmuyor."/><section class="info-feature"><span class="info-feature__icon">⌖</span><h2>Mağaza hizmeti bu demoda sunulmuyor</h2><p>Gerçek mağaza adresi, stok sorgulama veya rezervasyon bağlantısı bulunmamaktadır. Ürünleri çevrimiçi katalog üzerinden inceleyebilirsin.</p><NuxtLink class="button button--solid" to="/markalar">Markaları keşfet</NuxtLink></section></template>
