@@ -1,191 +1,104 @@
-# Luna Beauty — Web Programlama dönem projesi
+# Luna Beauty
 
-Luna Beauty, Sephora Türkiye'nin kategori ve ürün mağazası düzeninden esinlenen, özgün görsel kimliği olan eğitim amaçlı kozmetik e-ticaret demosudur. Gerçek Sephora API'si, gerçek mağaza stoğu ve ödeme sistemi kullanılmaz. Ürün, fiyat, stok, puan ve kampanya verileri örnektir.
+Web Programlama dersi için hazırlanmış, Sephora Türkiye’nin alışveriş düzeninden esinlenen kozmetik e-ticaret ön yüzü demosu. Güzellik kategorileri, kampanya vitrini ve ürün/hesap akışları sayfa kapsamını çalışmaya elverişli kıldığı için bu hedef seçilmiştir. Luna Beauty adı, yerel ürün görselleri ve örnek katalog verisi kullanılır. Hedef sitenin API’sine istek gönderilmez. Gerçek ödeme, kargo veya stok bağlantısı yoktur.
 
-## Gereksinimler ve çalışma ortamı
+## Teknolojiler
 
-- Node.js 22.12+ ve npm
-- Nuxt 3, Vue 3, TypeScript strict, Pinia, Express 5
-- Firebase istemci paketi projede vardır; Firebase özellikleri yalnızca `.env` ayarları sağlanınca etkinleşir.
-- `.env` ve `node_modules/` Git'e eklenmez. `package-lock.json` kurulum için tutulur.
+- Nuxt 3.21, Vue 3 Composition API (`<script setup lang="ts">`)
+- TypeScript strict, Pinia 3 ve Nuxt Vue Router
+- Express 5 yerel JSON API
+- İsteğe bağlı Firebase Authentication ve Cloud Firestore
+- Atomic Design: atoms, molecules, organisms, layouts ve pages
 
-```bash
-npm install
+## Kurulum ve çalıştırma
+
+Node.js 26 ile proje kökünde:
+
+```powershell
+npm.cmd install
+Copy-Item .env.example .env
 ```
 
-`.env.example` dosyasını `.env` adıyla kopyala. Firebase değerleri yoksa mağaza katalog, sepet ve demo akışlarıyla açılır; Firebase hesap ve bulut özellikleri devre dışı kalır.
+Firebase ayarları boşsa uygulama demo modunda açılır. Geliştirme için iki terminal kullan:
 
-```bash
-# Terminal 1: Express API
-npm run api
+```powershell
+# Terminal 1
+npm.cmd run api
 
-# Terminal 2: Nuxt sitesi
-npm run dev
+# Terminal 2
+npm.cmd run dev
 ```
 
-Site: http://localhost:3000 · API sağlık ucu: http://localhost:3001/health
+Nuxt: `http://localhost:3000` · API sağlık kontrolü: `http://localhost:3001/health`
 
-```bash
-npm run build
-npm run generate
-npm run preview
-```
+Firebase kullanımı için kendi Firebase projesinde e-posta/şifre Authentication ve Firestore’u etkinleştir, `firestore.rules` kurallarını yükle ve `.env.example` içindeki istemci ayarlarını `.env` dosyasına gir. Bu depoda Firebase proje bilgisi veya gerçek test hesabı yoktur. `docs/firebase-demo-seed.json` yalnızca örnek belge şablonudur.
 
-`generate` sırasında Nuxt, ürün/marka içeriğini önceden oluşturmak için Express API'ye erişebilmelidir. Önce `npm run api` çalıştır. Firebase kullanmak için Firebase Console'da Authentication e-posta/şifre sağlayıcısını ve Cloud Firestore'u etkinleştir; `firestore.rules` dosyasını Firestore Rules'a yükle; kendi web uygulaması ayarlarını `.env` içine gir. `NUXT_PUBLIC_FIREBASE_*` değerleri tarayıcı SDK'sı için herkese açık yapılandırmadır, Admin SDK anahtarı değildir. Gerçek test kullanıcısı veya sipariş bu depoda bulunmaz. `docs/firebase-demo-seed.json` test verisi taslağıdır.
+## Sayfalar
 
-## Sayfalar ve layout'lar
+`pages/` altında 34 Vue dosyası vardır:
 
-| Rota | Layout | Render | İşlev |
-|---|---|---|---|
-| `/` | default | SSR | Hero, kategori, marka ve öne çıkan ürünler |
-| `/makyaj` | default | SSR | Makyaj kataloğu, filtre/sıralama/sayfalama |
-| `/parfum` | default | SSR | Parfüm kataloğu |
-| `/cilt-bakimi` | default | SSR | Cilt bakım kataloğu |
-| `/sac-bakimi` | default | SSR | Saç bakım kataloğu |
-| `/arama?q=...` | default | CSR | Debounce önerileri, API arama, sıralama ve sayfalama |
-| `/ozel-setler` | default | SSR | API aramasından özel set ürünleri |
-| `/urun/[id]` | default | SSR | API ürün detayı, ilgili ürünler ve sepete ekleme |
-| `/markalar` | default | SSG | API'den marka listesi |
-| `/marka/[slug]` | default | SSR | Marka ürünleri |
-| `/kampanyalar` | default | SSG | API kampanya seçkisi; demo %15 indirim, eski ve yeni fiyat gösterimi |
-| `/sepet` | default | SSR | Sepet satırları, adet ve çıkarma |
-| `/odeme` | checkout | CSR | Adres → kargo → demo ödeme adımları |
-| `/siparis-onayi` | checkout | CSR | Bu tarayıcıda oluşturulmuş demo sipariş özeti |
-| `/giris` | auth | CSR | Firebase etkinse e-posta/şifre girişi |
-| `/kayit` | auth | CSR | Firebase etkinse hesap oluşturma |
-| `/sifremi-unuttum` | auth | CSR | Firebase etkinse parola sıfırlama |
-| `/hesabim/profil` | account | CSR | Oturum bilgisi ve çıkış |
-| `/hesabim/siparislerim` | account | CSR | Oturum sahibinin Firestore siparişleri |
-| `/hesabim/siparislerim/[id]` | account | CSR | Sahiplik kontrolü yapılan sipariş ayrıntısı |
-| `/hesabim/adreslerim` | account | CSR | Oturuma ait Firestore adresleri ve ekleme penceresi |
-| `/hesabim/favorilerim` | account | CSR | Favori listesi; Firebase yoksa tarayıcıda saklanır |
-| `/hesabim/yorumlarim` | account | CSR | Yorum yazma akışı henüz yok; kapsam açıklaması |
-| `/hakkimizda` | default | SSG | Proje kapsamı ve demo sınırları |
-| `/sss` | default | SSG | Demo mağaza ve kullanım soruları |
-| `/iletisim` | default | SSR | İletişim kapsamı; gönderilmeyen form yok |
-| `/gizlilik` | default | SSR | Eğitim demosu veri bilgilendirmesi |
-| `/iade-ve-degisim` | default | SSR | Gerçek satış olmadığına dair bilgilendirme |
-| `/kullanim-kosullari` | default | SSR | Eğitim demosu kullanım kapsamı |
-| `/[...slug]` | error | SSR | Bilinmeyen rotada 404 sayfası |
-
-Render kuralları `nuxt.config.ts` içindeki `routeRules` ile tanımlıdır. SSR katalog/detay HTML'ini sunucuda oluşturur; SSG sabit bilgilendirme/listeleri oluşturur; CSR arama, checkout, auth ve hesap alanlarında tarayıcıya bırakılır. `error.vue` genel hata ve 404 görünümünü sağlar.
-
-## Görsel düzen ve alışveriş akışı
-
-Mağaza düzeni; üst bilgilendirme şeridi, logo/arama/hesap/sepet alanı, kategori navigasyonu, büyük görselli kampanya hero'su, kategori görselleri, ürün koleksiyonları, marka vitrini ve çok sütunlu yardım footer'ından oluşur. Renk paleti beyaz, siyah ve sıcak açık nötr tonlarla sınırlıdır. Kategori görselleri `public/images/` altındaki makyaj, dudak, göz, cilt bakımı, parfüm ve saç/vücut fotoğraflarına bağlanır.
-
-Kart ve ürün detayından sepete ekleme, header sepet bağlantısı, adet kontrolü, kaldırma ve alt toplam aynı Pinia cart store'unu kullanır. Ürün kartındaki hızlı bakış penceresi açıklama/fiyatı gösterir ve sepete ekleme sunar. Tarayıcıdaki `luna-cart` anahtarı sepeti yenilemeler arasında saklar; localStorage işlemleri tek bir istemci eklentisinde yönetilir. Marka, maksimum fiyat ve sıralama seçimleri `/products` endpoint'ine iletilir ve birlikte uygulanır. Kategori sayfaları katalog kategori kimlikleriyle süzülür; API `featured`, popüler, fiyat ve puan sıralamasını destekler. Giriş/kayıt doğrulama yapar; Firebase yapılandırması yokken açıkça geçici yerel demo oturumu açar, buluta veya gerçek hesaba bağlanmaz. Özel set sayfası katalogdaki arama eşleşmelerini kullanır. Kampanya fiyatları ürünün katalog fiyatından sabit %15 demo kuralıyla hesaplanır; gerçek mağaza indirimi değildir.
-
-Son görsel düzen değişikliklerinde Nuxt ana sayfası, kategori sayfası ve yerel ürün görseli yerel HTTP yanıtı ile kontrol edildi. Temel kullanıcı tıklamalarının her cihazda uçtan uca tarayıcı testi yapılmadı.
-
-### Layout eşlemesi
-
-| Layout | Sayfalar |
+| Grup | Rotalar |
 |---|---|
-| `layouts/default.vue` | Ana mağaza, katalog, arama, ürün/marka, kampanya ve bilgilendirme rotaları |
-| `layouts/auth.vue` | Giriş, kayıt, parola sıfırlama |
-| `layouts/checkout.vue` | Ödeme ve sipariş onayı |
-| `layouts/account.vue` | Profil, siparişler, sipariş detayı, adresler, favoriler, yorumlar |
+| Ana sayfa ve katalog | `/`, `/makyaj`, `/cilt-bakimi`, `/parfum`, `/sac-bakimi`, `/vucut-banyo`, `/ozel-setler` |
+| Ürün ve marka | `/urun/[id]`, `/markalar`, `/marka/[slug]` |
+| Keşif ve arama | `/kampanyalar`, `/kampanyalar/[slug]`, `/arama` |
+| Satın alma | `/sepet`, `/odeme`, `/siparis-onayi` |
+| Kimlik | `/giris`, `/kayit`, `/sifremi-unuttum` |
+| Hesap | `/hesabim/profil`, `/hesabim/siparislerim`, `/hesabim/siparislerim/[id]`, `/hesabim/adreslerim`, `/hesabim/favorilerim`, `/hesabim/yorumlarim` |
+| Bilgi, mağaza ve servis | `/hakkimizda`, `/sss`, `/iletisim`, `/gizlilik`, `/iade-ve-degisim`, `/kullanim-kosullari`, `/magazalar`, `/servisler` |
+| Bilinmeyen rota | `/[...slug]` |
 
-## Store ve composable rehberi
+## Render seçimi
 
-| Pinia store | Görev | Kullanıldığı alan |
+Render modları `nuxt.config.ts` içindeki `routeRules` ile seçilir. Aşağıdaki sayılar alt sınırı karşılar; kullanıcıya özel ekranlar için ek CSR rotaları da bulunur.
+
+| Mod | Örnekler | Gerekçe |
 |---|---|---|
-| `stores/auth.ts` | Firebase oturum durumunu tutar | Auth paneli, route middleware, hesap sayfaları |
-| `stores/cart.ts` | Ürün/adet/ara toplam | Ürün kartı, mini sepet, sepet, checkout |
-| `stores/favorites.ts` | Favori ürün kimlikleri | Ürün kartı, favoriler sayfası |
-| `stores/catalog.ts` | Son API ürün/kategori/marka cevabı ve durum | Ürün listesi ve hızlı bakış |
-| `stores/ui.ts` | Mobil menü, drawer, hızlı bakış ve toast | Header, filtre, ürün kartları |
+| SSR: 6+ rota | `/`, `/makyaj`, `/parfum`, `/cilt-bakimi`, `/urun/**`, `/marka/**` (ayrıca saç/vücut/set sayfaları) | Katalog içeriği ilk HTML’de bulunur ve arama motorlarına sunulur. |
+| SSG: 4 ana rota + 6 kampanya rotası | `/markalar`, `/kampanyalar`, `/hakkimizda`, `/sss` ve `nitro.prerender.routes` içinde tanımlı altı kampanya | Build sırasında statik HTML üretilir. Generate öncesinde API çalışmalıdır. |
+| CSR: 2+ rota | `/arama`, `/sepet`, `/odeme`, `/siparis-onayi`, auth ve `/hesabim/**` | Kullanıcıya özel veya etkileşim ağırlıklı içerik tarayıcıda yüklenir. |
 
-| Composable | Görev |
-|---|---|
-| `useAuth` | Firebase giriş/kayıt/parola sıfırlama/çıkış |
-| `useCart` | Sepet store erişimi, toast ve Firestore eşitlemesi |
-| `useProducts` | Tipli ürün API isteği ve katalog store güncellemesi |
-| `useDebounce` | Arama önerisi isteklerini geciktirme |
-| `useFormValidation` | E-posta, şifre, zorunlu alan ve adres kontrolü |
-| `useToast` | Bildirim oluşturma ve kapatma |
-| `useFavorites` | Yerel favori durumu ve oturum varsa Firestore eşitlemesi |
-| `useCatalog` | Kategori, marka, featured, detay ve arama API yardımcıları |
-| `usePageSeo` | Tutarlı sayfa title ve description değerleri |
+Tüm herkese açık sayfalarda sayfa başlığı/açıklaması için SEO yardımcıları kullanılır. Veri ekranlarında yükleniyor, hata ve boş durum bileşenleri bulunur.
 
-## Atomic Design bileşenleri
+## Mimari ve kapsam
 
-| Tür | Dosyalar | Örnek kullanım |
-|---|---|---|
-| Molecule | `SearchBox`, `Breadcrumbs`, `ProductCard`, `CategoryCard`, `BrandPill`, `BenefitItem`, `FormField`, `CartItem`, `SortSelect`, `PageIntro`, `AccountNav`, `OrderRow` | Header/arama, tüm kataloglar, sepet, auth ve hesap alanları |
-| Organism | `SiteHeader`, `SiteFooter`, `HeroBanner`, `ProductGrid`, `CategoryRail`, `BenefitsRow`, `ProductDetailPanel`, `CartPanel`, `CheckoutPanel`, `AuthPanel`, `AccountPanel`, `CampaignGrid`, `NewsletterPanel`, `CatalogListing`, `MiniCartDrawer`, `ToastHost`, `QuickViewModal`, `FilterDrawer`, `AddressBook`, `OrderHistory` | Layout, ana sayfa, ürün akışı, sepet/checkout ve kullanıcı alanları |
-| Atom | 16 dosya `components/atoms/` altında | Buton, input, fiyat, puan, badge, boş/yükleniyor/hata durumları, checkbox ve avatar |
+- Bileşen sayıları: 16 atom, 13 molecule, 25 organism.
+- Dört layout: `default`, `auth`, `checkout`, `account`.
+- Beş Pinia store: auth, cart, favorites, catalog ve ui.
+- On iki composable, üç route middleware ve 18 merkezi TypeScript interface/type.
+- Express’te 13 GET endpoint’i vardır. Ürün/arama/kategori/marka uçları filtre, sıralama veya sayfalama parametreleri alır.
+- `server-api/data/catalog.json`: 100 ürün, 10 kategori ve 10 marka.
+- Ürün kartı, sepet satırı ve arama kutusu props/emits ile çalışır. Store ve API etkileşimleri organism katmanında bağlanır.
 
-Bileşen kodunu bulmak için önce sayfa dosyasına, oradan çağrılan organism'e, ardından molecule/atom dosyasına bak. Örneğin `pages/urun/[id].vue` → `ProductDetailPanel.vue` → `UiPrice.vue` ve `UiRating.vue`.
+Pinia sepet/favorileri ve API katalog durumunu yönetir. Demo hesaplarında sepet, favori, adres, yorum ve sipariş depolaması kullanıcı kimliğine göre ayrılır. Firebase etkin olduğunda profil, sepet ve favoriler UID ile; adres, sipariş ve yorumlar kullanıcı sahipliğiyle Firestore’da sınırlandırılır. Kurallar `firestore.rules` içindedir. Canlı Firebase bağlantısı bu projede doğrulanmamıştır.
 
-## Express API
+Checkout adres → kargo → demo ödeme şeklinde üç adımdır. Kredi kartı alınmaz ve ödeme sağlayıcısı çağrılmaz. Giriş, kayıt, adres ve checkout alanları istemci tarafında doğrulanır.
 
-| Method / rota | İşlev ve parametre |
-|---|---|
-| `GET /health` | Sağlık kontrolü |
-| `GET /products` | `category`, `brand`, `minPrice`, `maxPrice`, `sort`, `page`, `limit` |
-| `GET /products/:id` | ID veya slug ile ürün detayı |
-| `GET /products/:id/related` | Aynı kategoriden ürünler |
-| `GET /search` | `q`, `brand`, `category`, `minPrice`, `maxPrice`, `sort`, `page`, `limit` |
-| `GET /categories` | 10 kategori |
-| `GET /categories/:slug/products` | Kategori ürünleri; `sort`, `page`, `limit` |
-| `GET /brands` | 10 marka |
-| `GET /brands/:brandId/products` | Marka ürünleri; `sort`, `page`, `limit` |
-| `GET /campaigns` | Demo kampanya seçkisi |
-| `GET /featured` | Öne çıkan ürünler |
-| `GET /new-arrivals` | Yeni gelenler |
-| `GET /bestsellers` | Çok satan seçkisi |
+## Ürün detayı ve bilinen sınırlar
 
-Liste yanıtları `{ data, meta }` biçimindedir. `server-api/data/catalog.json` 100 ürünü, 10 kategoriyi ve 10 markayı içerir. Bu dosya UI geliştirmesinde korunur; site gerçek stok/fiyat kaynağı değildir.
+Ürün detayında katalog görseli, fiyat, stok, puan özeti, benzer ürünler ve yorum bölümü bulunur. Katalog `Product` kaydı yalnızca bir `image` alanı taşır; gerçek galeri ve varyant verisi olmadığı için ürün varyantı veya ek fotoğraf uydurulmaz. Puan ve değerlendirme sayısı örnek katalog özetidir. Yorumlar Firebase yapılandırıldığında `reviews` koleksiyonundan okunup yazılır; demo yorumları yalnızca ilgili demo hesabının tarayıcı depolamasında kalır.
 
-## Firebase / Firestore
+Tarayıcıda tıklama ve mobil/tablet etkileşim testleri, otomasyon hostu olmadığı için tamamlanmadı. Nitro build çıktısında `cache-driver.js` çözümleme uyarısı görülebilir; build ve generate tamamlanır.
 
-| Koleksiyon | Belge anahtarı ve erişim |
-|---|---|
-| `users` | Firebase UID; kullanıcı yalnızca kendi belgesini okuyup yazabilir |
-| `carts` | Firebase UID; kullanıcı yalnızca kendi sepetini yönetir |
-| `favorites` | Firebase UID; kullanıcı yalnızca kendi favorilerini yönetir |
-| `orders` | Otomatik belge ID; okuma ve oluşturma `userId` sahibiyle sınırlandırılır |
-| `addresses` | Otomatik belge ID; `userId` sahibiyle sınırlandırılır |
-| `reviews` | Herkes okuyabilir; yazma oturum ve `userId` ile sınırlandırılır |
+## Doğrulama komutları
 
-Kurallar `firestore.rules` içindedir. Firebase proje ayarları verilmediği için Auth ve Firestore canlı olarak test edilmedi; gizli veya uydurma anahtar yoktur. Demo checkout gerçek ödeme almaz.
+```powershell
+npx.cmd tsc --noEmit
+npx.cmd tsc --noEmit -p server-api/tsconfig.json
+npm.cmd run test:account-isolation
+npm.cmd run build
+npm.cmd run generate
+```
 
-## Görsel kaynakları
+`test:account-isolation` hesap izolasyonu ve beş haneli posta kodu doğrulaması için 4 test çalıştırır. `package.json` içinde ayrı `test:api` script’i yoktur; API kontrolleri yerel Express sürecine HTTP isteği göndererek yapılır. `generate` öncesinde `npm.cmd run api` çalıştır.
 
-Görseller 7 yerel kategori dosyasından seçilir; 100 ürün aynı kategori görsel grubuna bağlanır. `placehold.co` bağlantısı kalmamıştır. Kaynak fotoğraflar ücretsiz kullanım etiketi görülen Unsplash sayfalarından ve maskara ürün fotoğrafı Radiant Professional ürün sayfasından alınmıştır:
+## Teslim dosyaları
 
-- `skincare-set.jpg` — [Ela De Pure cilt bakım ürünleri, Unsplash](https://unsplash.com/photos/three-skincare-bottles-and-jar-on-counter-aTyW35_SeOI)
-- `cream-jar.jpg` — [Krem kavanozu, Unsplash](https://unsplash.com/photos/a-jar-of-cream-sitting-on-top-of-a-white-pedestal-DIy29_zBgQk)
-- `foundation.jpg` — [Fondöten ürün fotoğrafı, Unsplash](https://unsplash.com/s/photos/foundation-bottle)
-- `lipstick.jpg` — [Ruj ürün fotoğrafı, Unsplash](https://unsplash.com/photos/a-red-lipstick-with-a-black-background-Dm8Wm8IgNDk)
-- `perfume.jpg` — [Parfüm şişesi, Unsplash](https://unsplash.com/photos/clear-perfume-bottle-So4eFi-d1nc)
-- `haircare.jpg` — [Şampuan ürün fotoğrafı, Unsplash](https://unsplash.com/photos/a-bottle-of-shampoo-on-a-black-background-BVpknzYMmJ0)
-- `mascara.webp` — [Maskara ürün fotoğrafı, Radiant Professional](https://radiant-professional.com/en/catalogue/twist-extreme-curl-volume-mascara_524/)
+- `AGENTS.md`: teknoloji, mimari ve güvenlik çalışma kuralları.
+- `AI-LOG.md`: AI destekli çalışma ve doğrulama kayıtları.
+- `.env.example`: Firebase dahil boş yerel yapılandırma alanları.
+- `docs/firebase-demo-seed.json`: gerçek kullanıcı/sipariş değildir; Firebase yapılandırması olmadan bir test kullanıcısı veya örnek Firestore siparişi oluşturulamaz.
+- `docs/rapor-taslagi.md`: teslimden önce öğrenci adı ve tarihi tamamlanacak kısa rapor.
+- `docs/demo-video-akisi.md`: 7 dakikalık sunum akışı ve gösterilecek kod dosyaları. PDF’nin resmi video süresi 3–5 dakika; gerekiyorsa kaydı bu sınıra göre kısalt. Video dosyasının kendisi değildir.
 
-Görseller `public/images/` altındadır ve uygulamanın fotoğraf gösterimi dış bağlantıya ihtiyaç duymaz.
-
-## Kısa rapor taslağı
-
-En fazla iki sayfalık teslim raporu için [docs/rapor-taslagi.md](docs/rapor-taslagi.md) dosyasına bak. Firebase demo kullanıcı/örnek belge şablonu [docs/firebase-demo-seed.json](docs/firebase-demo-seed.json) içindedir; bu gerçek hesap veya canlı Firestore verisi değildir.
-
-
-### UTF-8 ve etkileşim doğrulama notu
-
-Nuxt HTML yanıtları `text/html;charset=utf-8`, Express JSON yanıtları `application/json; charset=utf-8` döndürür. Sepet ve checkout arayüzündeki Türkçe metinler UTF-8 olarak kaydedilir. Store aksiyonları `clearCart` ve `clearUser` adlarını kullanır; bu ayrım Vite'ın yanlış bir `clear` otomatik içe aktarımı üretmesini önler. Bu çalışma oturumunda izole tarayıcı erişim servisi kullanılamadığından sepet, hızlı bakış ve form tıklamaları uçtan uca doğrulanamadı; HTTP/derleme kontrolleri AI-LOG.md'de ayrı belirtilmiştir.
-
-## Son tasarım ve veri revizyonu
-
-Ana sayfa şimdi kampanya fiyatları, kategoriler, çok satanlar, Luna Beauty demo seçkisi, yeni eklenenler, son görüntülenenler, marka dizini, demo hizmet bilgileri ve bülten alanlarını bu sırayla sunar. Sayfada ürün koleksiyonları API'den gelir; kampanya, marka ve ürün detay bağlantıları mevcut rotaları kullanır. Görsel dili beyaz/siyah ağırlıklı ürün mağazası düzeninde tutuldu, kategoriye özel yerel görseller korundu.
-
-| Akış | Uygulama bağlantısı |
-|---|---|
-| Kampanya fiyatı | Express ürün yanıtları `originalPrice`, `price`, `discountPercent` döndürür. `ProductPrice` kart, ürün detayı ve hızlı bakışta aynı fiyatı gösterir. |
-| Son görüntülenenler | Ürün detayı `catalog` store'a ürün ID'si yazar; `luna-recent-products` en fazla 8 ID saklar; ana sayfa ID listesini API'den ürün olarak getirir. |
-| Hesap ve teslimat | Checkout, oturumdaki e-posta/adı ve Firebase varsa kayıtlı adresi kullanır. Hesap sahibi adresi seçebilir veya yeni adresi kaydetmeyi seçebilir. Adres defteri ekleme/düzenleme/silme sunar. |
-| Katalog özgünlüğü | Önceki örneklerde hedef mağazanın özel marka adıyla yazılmış 10 sentetik ürün, özgün Luna Beauty demo markasına taşındı. Toplam 100 ürün, 10 kategori ve 10 marka korunur. |
-
-Tarayıcıda sepet, hızlı bakış, demo giriş ve ödeme akışını doğrulamak için ayrı tarayıcı otomasyonuna ihtiyaç vardır. Bu revizyonun test sonuçları ve gerçek Firebase sınırı AI-LOG.md içinde kayıtlıdır.
-
-Son HTTP doğrulamasında Express'ten gelen ürün fiyat verisi Nuxt SSR HTML'inde de kontrol edildi: `/` 12 kart, `/makyaj` 12 kart, `/urun/demo-001` 8 ilgili kart ve ₺411 eski / ₺349 yeni fiyatla `%15` rozeti, `/marka/luna-beauty` 10 kart. Bu test, tarayıcı tıklama testi değildir. Firebase proje yapılandırması yoktur; canlı Auth/Firestore ve hesap sayfalarındaki etkileşim testi yapılmamıştır. Bu revizyon öncesi Git geçmişinde 2 commit vardı; entegre revizyon commit'iyle toplam 3'e çıkacak ve 50 hedefi için 47 commit eksik kalacaktır. 100 ürünün hepsinin JSON `image` yolu için karşılık gelen yerel dosyası testte bulundu.
+Git geçmişinde 13 gerçek commit vardır; bu, 50 commit şartını karşılamaz. Git remote yapılandırılmamıştır. Gereksinim PDF’si yerel kaynak dosyasıdır ve depoya eklenmemelidir. Kurulum, test sonuçları ve sınırlar için bu dosyayı ve `AI-LOG.md` kaydını esas al.

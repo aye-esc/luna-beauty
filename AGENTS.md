@@ -37,3 +37,16 @@ Her çalışma adımını `AI-LOG.md` dosyasına tarih, yapılan iş ve test son
 - Ürün, kategori, marka, stok ve fiyat değişiklikleri `server-api/data/catalog.json` içinde yapılır. Express endpoint yapısını koru; yeni alanları UI'da merkezi tip/bileşen ile göster.
 - Firebase olmadan demo oturumu ve sipariş özeti gerçek Auth/Firestore işlemi olarak anlatılmaz. Firebase etkinleştirildiğinde Firestore belge erişimini `firestore.rules` ile kullanıcı UID'sine sınırla.
 - Ana sayfa için dış marka logoları veya hedef mağazadan ürün fotoğrafları ekleme. Yalnız `public/images` içindeki kaynakları veya kullanımı uygun doğrulanmış yeni görselleri kullan; ürün kategorisiyle eşleşmesini kontrol et.
+
+## Güncel hesap ve katalog davranışı
+
+- Demo hesap kimliği e-posta boşlukları kırpılıp küçük harfe çevrildikten sonra `demo:<email>` olur.
+- Demo sepet, favori, adres ve siparişleri `useAccountStorage` üzerinden kullanıcıya özel saklanır. Ortak eski anahtarlar hiçbir hesaba aktarılmaz; önceki hesap kapsamlı anahtarlar okunabilir.
+- Firebase etkinse sepet/favori belgeleri UID doküman kimliğiyle, adres/sipariş sorguları UID ile filtrelenir. Canlı Firebase ayarı bulunmadığında hiçbir Firebase işlemi yapılmış gibi anlatılmaz.
+- Kategori/ürün türü filtreleri Express kataloğunda bulunan categoryId değerlerini kullanır. Veride bulunmayan cilt tipi veya sosyal medya verisi filtresi eklenmez.
+- Kampanya detay rotaları gerçek API ürünlerinden seçilir; yeni gelenler ve çok satanlar kendi API listelerini kullanır.
+- Hesap izolasyonu regresyon komutu `npm.cmd run test:account-isolation`.
+- Adres ve checkout posta kodu girişleri yalnız beş rakam kabul eder; form doğrulaması kaydetme işleminden hemen önce tekrarlanır.
+- Sipariş ve review belgeleri yalnız belge sahibi UID tarafından okunup değiştirilebilir; demo review silme işlemi de aktif demo hesabı ile sınırlandırılır.
+- Molecule bileşenleri yalnızca prop ve event ile çalışır; API/store erişimleri organism katmanında yapılır. `ProductCard`, `CartItem` ve `SearchBox` bu kurala göre tutulur.
+- Ürün görseli ve varyantı katalogda yoksa arayüzde ürün medyası/varyantı uydurulmaz. Katalog puanları örnek veridir; yorumlar kullanıcı hesabına aittir.

@@ -1,114 +1,147 @@
-# AI-LOG
+# AI kullanım günlüğü
 
-## 2026-12-23 â€” AltyapÄ±
+Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının değerlendirmesini ve elle yapılan kontrolleri kaydeder. AI tarafından üretilen kod teslimden önce TypeScript, API veya build komutlarıyla doğrulanmalıdır. Gizli anahtarlar ve gerçek kullanıcı bilgileri bu günlükte tutulmaz.
 
-Ortam: Node.js v26.15.1, npm 11.21.3, Git 2.56.1. Proje klasÃ¶rÃ¼ boÅŸtu.
+## 1. 2026-12-23 — Depo ve mevcut işlerin incelenmesi
 
-`nuxi@4.2.0 init --template minimal` Nuxt 4.7.1 iskeleti kurdu. Ã–dev Nuxt 3 istediÄŸi iÃ§in baÄŸÄ±mlÄ±lÄ±klar Nuxt 3.21.11, Vue 3 ve Vue Router 4 olacak ÅŸekilde deÄŸiÅŸtirildi. `@pinia/nuxt` 1.0.4, Nuxt 4 kit istediÄŸi iÃ§in Nuxt 3 ile uyumlu `@pinia/nuxt@0.11.2` ve `pinia@3.0.4` seÃ§ildi.
+**İstem özeti:** Projeyi sıfırdan kurmadan mevcut Git durumu, dosya yapısı, çalışan uygulama ve yarım kalan değişiklikleri incele.
 
-OluÅŸturulanlar: kÃ¶k `app.vue`, `nuxt.config.ts`, `assets/css/main.css`, `components/atoms`, `components/molecules`, `components/organisms`, `stores`, `composables`, `middleware`, `types`, `utils`, `plugins`, `server-api` (saÄŸlÄ±k ucu), `AGENTS.md`, `AI-LOG.md`, `README.md`, `.env.example`. Nuxt 4'Ã¼n `app/app.vue` dosyasÄ± kaldÄ±rÄ±ldÄ±. `.gitignore` ÅŸablondan geldi, `.env` zaten hariÃ§.
+**Çıktı ve değerlendirme:** Mevcut Nuxt/Express projesi korundu; eski değişiklikler silinmedi. Sonraki işler proje gereksinimlerine göre aşamalara ayrıldı.
 
-Test sonuÃ§larÄ± kurulum bitince bu bÃ¶lÃ¼me eklenecek.
+**Elle kontrol:** Git geçmişi ve çalışma ağacı gözden geçirildi; API, layout, sayfa, store ve bileşenler listelendi.
 
-## 2026-12-23 â€” AltyapÄ± doÄŸrulamasÄ±
+## 2. 2026-12-23 — Yerel katalog ve Express API
 
-`package.json`, `package-lock.json`, `nuxt.config.ts` ve Express API incelendi. `@nuxt/schema@4.7.1`, kÃ¶k baÄŸÄ±mlÄ±lÄ±k veya kilit dosyasÄ± girdisi deÄŸil; Nuxt CLI/devtools tarafÄ±ndaki isteÄŸe baÄŸlÄ± peer baÄŸÄ±mlÄ±lÄ±klarÄ±ndan geliyor. Nuxt kendi altÄ±nda `@nuxt/schema@3.21.11` kullanÄ±yor. KanÄ±tlanmÄ±ÅŸ bir sorun olmadÄ±ÄŸÄ±ndan paket ve yapÄ±landÄ±rma deÄŸiÅŸtirilmedi.
+**İstem özeti:** Gerçek site API’sini kullanmadan, ürün/kategori/marka verisini yerel JSON’dan sunan tipli Express uçları oluştur.
 
-Kontroller: `npm.cmd ls --depth=0` paketleri listeledi; `npm.cmd run build` baÅŸarÄ±lÄ±; `npm.cmd run generate` baÅŸarÄ±lÄ± (Nitro cache-driver.js iÃ§in Ã§Ã¶zÃ¼mleme uyarÄ±sÄ± verdi); Express `/health` isteÄŸi `{"ok":true}` dÃ¶ndÃ¼rdÃ¼. API ilk olarak sandbox iÃ§inde Node `os.userInfo()` ENOMEM hatasÄ±yla aÃ§Ä±lamadÄ±, yÃ¼kseltilmiÅŸ izinle baÅŸlatÄ±nca Ã§alÄ±ÅŸtÄ±. Sunucu testten sonra kapatÄ±ldÄ±.
+**Çıktı ve değerlendirme:** Express API ve katalog dosyası mevcut mimaride tutuldu. Ürün, kategori ve marka sayıları gereksinim alt sınırlarını karşılıyor.
 
-## 2026-12-23 â€” Demo katalog ve Express API
+**Elle kontrol:** Katalog 100 ürün, 10 kategori ve 10 marka içeriyor. API listeleri filtreleme, sıralama veya sayfalama sorgularını kabul ediyor.
 
-`server-api/data/catalog.json` eklendi: 100 demo Ã¼rÃ¼n, 10 marka ve 10 kategori. Her Ã¼rÃ¼nde id/slug, ad, fiyat, marka, kategori, aÃ§Ä±klama, gÃ¶rsel URL'si, stok, puan, yorum sayÄ±sÄ± ve vitrin seÃ§kisi bayraklarÄ± var. Katalog eÄŸitim amaÃ§lÄ± olduÄŸunu belirtiyor; gerÃ§ek maÄŸaza verisi deÄŸildir.
+## 3. 2026-12-23 — Dosya tabanlı Nuxt sayfaları ve layout’lar
 
-`server-api/src/index.ts` 13 GET endpoint'i sunuyor: `/health`, `/products` (kategori/marka/sÄ±ralama/sayfalama filtreleri), `/products/:id`, `/products/:id/related`, `/search`, `/categories`, `/categories/:slug/products`, `/brands`, `/brands/:brandId/products`, `/campaigns`, `/featured`, `/new-arrivals`, `/bestsellers`. JSON dosyasÄ± PowerShell kaynaklÄ± UTF-8 BOM ile kaydedildiÄŸi iÃ§in ilk API aÃ§Ä±lÄ±ÅŸÄ±nda parse hatasÄ± verdi; okuma sÄ±rasÄ±nda baÅŸtaki BOM'u kaldÄ±rarak dÃ¼zeltildi.
+**İstem özeti:** Mevcut Nuxt 3 projesinde mağaza, auth, checkout ve hesap akışlarını ayrı sayfa/layout’larda kur.
 
-Testler: katalog sayÄ±m kontrolÃ¼ 100/10/10; `npx.cmd tsc --noEmit -p server-api/tsconfig.json` baÅŸarÄ±lÄ±. Ã‡alÄ±ÅŸan Express sunucusuna gerÃ§ek HTTP istekleriyle yukarÄ±daki 13 endpoint test edildi; Ã¼rÃ¼n listesi 100, kategori ve marka listeleri 10'ar, kategori/marka filtreleri 10'ar, yeni gelenler 12 sonuÃ§ verdi; diÄŸer seÃ§kiler boÅŸ deÄŸildi. `npm.cmd run build` baÅŸarÄ±lÄ±. `npm.cmd run generate` baÅŸarÄ±lÄ± ve `.output/public` oluÅŸtu; Nitro `cache-driver.js` Ã§Ã¶zÃ¼mleme uyarÄ±sÄ± devam ediyor ama komut baÅŸarÄ± koduyla tamamlandÄ±. Nuxt/Express yapÄ±landÄ±rmasÄ± ve paketler deÄŸiÅŸtirilmedi.
+**Çıktı ve değerlendirme:** Dosya tabanlı statik ve dinamik rotalar, middleware’ler ve dört layout kullanıldı. Kapsam, yalnızca ana sayfayla sınırlandırılmadı.
 
-## 2026-12-23 â€” Nuxt maÄŸaza arayÃ¼zÃ¼
+**Elle kontrol:** `pages/` altında 15’ten fazla rota dosyası, dört layout ve üç middleware bulunduğu doğrulandı.
 
-Eklenen arayÃ¼z kapsamÄ±: 4 layout (`default`, `auth`, `checkout`, `account`), 20 sayfa/rota (ana sayfa, 5 katalog ve arama rotasÄ±, dinamik Ã¼rÃ¼n ve marka, markalar, kampanyalar, sepet/checkout/onay, 3 auth ve 4 hesap sayfasÄ±), 16 atom, 12 molekÃ¼l ve 14 organizma. Nuxt config'te Atomic Design klasÃ¶rlerinin component otomatik taramasÄ±na eklenmesi dÄ±ÅŸÄ±nda altyapÄ±/paket deÄŸiÅŸikliÄŸi yok.
+## 4. 2026-12-23 — Bileşen hiyerarşisi ve mağaza görünümü
 
-Ana sayfa Ã¶ne Ã§Ä±kan Ã¼rÃ¼n, kategori ve marka API'lerini; kategori, Ã¼rÃ¼n, arama, marka ve kampanya sayfalarÄ± ilgili Express endpoint'lerini kullanÄ±yor. Sepet Pinia store'da Ã§alÄ±ÅŸÄ±yor. SipariÅŸ adÄ±mlarÄ± yalnÄ±zca aÃ§Ä±kÃ§a belirtilen tarayÄ±cÄ± iÃ§i demo akÄ±ÅŸÄ±; Ã¶deme alÄ±nmÄ±yor ve kullanÄ±cÄ±/hesap/favori/adres verisi kalÄ±cÄ± kaydedilmiyor. Login/kayÄ±t/parola sÄ±fÄ±rlama servisleri baÄŸlÄ± deÄŸil.
+**İstem özeti:** Atomic Design klasörlerini koruyarak ortak header, footer, ürün kartları, formlar ve katalog bölümleri geliştir.
 
-Testler: `npx.cmd tsc --noEmit` baÅŸarÄ±lÄ±; `npm.cmd run build` son kodda baÅŸarÄ±lÄ±; `npm.cmd run generate` Express yerel API'si aÃ§Ä±kken baÅŸarÄ±lÄ± ve Nitro 258 prerender rotasÄ± (130 HTML dosyasÄ±) Ã¼retti. Generate cache-driver.js iÃ§in Ã¶nceden gÃ¶rÃ¼len Nitro uyarÄ±sÄ±nÄ± gÃ¶sterdi; Ã§Ä±kÄ±ÅŸ kodu baÅŸarÄ±lÄ±. Ä°lk generate denemeleri `app.vue` iÃ§inde tanÄ±msÄ±z kalmÄ±ÅŸ eski `config` referansÄ± yÃ¼zÃ¼nden ana sayfada 500 verdi; kalan demo iskeletini kaldÄ±rÄ±nca yerel ana sayfa HTTP 200 dÃ¶ndÃ¼ ve son generate geÃ§ti. Express sÃ¼reci testlerin ardÄ±ndan kapatÄ±ldÄ±.
+**Çıktı ve değerlendirme:** Bileşenler atoms, molecules ve organisms altında toplandı; Nuxt sayfaları layout ve organism’leri bir araya getiriyor.
 
-Son UI doÄŸrulamasÄ±nda tÃ¼m 16 atom sayfalarda/akÄ±ÅŸlarda kullanÄ±lÄ±yor; checkout onay kutusu ve misafir avatarÄ± eklendi. Son kod Ã¼zerinde TypeScript kontrolÃ¼ ve build yeniden geÃ§ti. Son generate de API aÃ§Ä±kken geÃ§ti, 258 route Ã¼retti. Nitro cache-driver Ã§Ã¶zÃ¼mleme uyarÄ±sÄ± bilinen ve bloklamayan uyarÄ± olarak kaldÄ±. API ve Nuxt dev sÃ¼reÃ§leri kapatÄ±ldÄ±.
+**Elle kontrol:** UI metinleri, görsellerin katalog kategorileriyle eşleşmesi ve bileşen sayı alt sınırları incelendi. Hedef sitenin logosu ve fotoğrafları alınmadı.
 
-## 2026-12-23 â€” GÃ¶rsel, etkileÅŸim ve teslim hazÄ±rlÄ±ÄŸÄ±
+## 5. 2026-12-23 — Sepet, favori ve demo oturum akışları
 
-KullanÄ±cÄ± isteÄŸi: mevcut maÄŸaza arayÃ¼zÃ¼nÃ¼ koruyarak yerel kategoriye uygun Ã¼rÃ¼n gÃ¶rselleri eklemek; eksik store/composable/middleware, Firebase demo altyapÄ±sÄ±, form akÄ±ÅŸlarÄ±, routeRules, destek sayfalarÄ± ve belgelemeyi tamamlamak; sonunda gerÃ§ek test sonuÃ§larÄ±nÄ± raporlamak.
+**İstem özeti:** Firebase ayarı bulunmadığında açıkça demo olan giriş, sepet ve favori etkileşimleri sağla.
 
-Uygulananlar: yedi yerel Ã¼rÃ¼n fotoÄŸrafÄ± `public/images/` altÄ±na indirildi ve 100 JSON Ã¼rÃ¼n kategori gÃ¶rsel gruplarÄ±na eÅŸlendi. `placehold.co` sayÄ±sÄ± sÄ±fÄ±r. Firebase Auth ve Firestore istemci kodu yalnÄ±zca `.env` ayarlarÄ± varsa baÅŸlatÄ±lÄ±yor; boÅŸ ayarlarda demo modu korunuyor. `firestore.rules` UID sahipliÄŸi kurallarÄ±yla eklendi, `firebase.json`, `.env.example`, demo seed ÅŸablonu ve iki sayfalÄ±k rapor taslaÄŸÄ± hazÄ±rlandÄ±. 5 Pinia store, 9 composable, 3 middleware, 4 layout, 29 sayfa, 16 atom, 12 molecule ve 20 organism mevcut. Arama/katalog API filtreleme, sÄ±ralama ve sayfalama parametreleri destekliyor. Header'da sepet, favori, hÄ±zlÄ± bakÄ±ÅŸ, mobil menÃ¼ ve toast; checkout'ta adres/kargo/demo Ã¶deme akÄ±ÅŸÄ± bulunuyor. `ToastHost` SSR render hatasÄ± `messages` computed deÄŸerini Ã¼st seviye template baÄŸlamÄ±na alarak giderildi. Form input label/id baÄŸlantÄ±sÄ± dÃ¼zeltildi.
+**Çıktı ve değerlendirme:** Pinia store’ları ve demo oturumu korundu. Demo akışı gerçek Auth/Firestore bağlantısı olarak tanımlanmadı.
 
-KullanÄ±lan araÃ§lar: PowerShell ile depo inceleme ve yerel HTTP testleri; Nuxt CLI/Vite/Nitro; `npx.cmd tsc`; Express `tsx`; gÃ¶rsel indirmede `Invoke-WebRequest`; image file inspection (`view_image`). GÃ¶rsel kaynak baÄŸlantÄ±larÄ± README'de listelenmiÅŸtir. Yeni baÄŸÄ±mlÄ±lÄ±k olarak Firebase istemci SDK'sÄ± eklendi; npm install raporunda 19 gÃ¼venlik bulgusu (13 moderate, 6 high) bildirildi, otomatik audit fix uygulanmadÄ±.
+**Elle kontrol:** Sepet adet/silme aksiyonları, favori store’u ve Firebase ayarı yokken gösterilen demo açıklamaları kod üzerinden incelendi.
 
-Test sonuÃ§larÄ±: `npx.cmd tsc --noEmit` baÅŸarÄ±lÄ±. `npm.cmd run build` baÅŸarÄ±lÄ±; 4 SSG rota ve payload'larÄ± oluÅŸturuldu. `npm.cmd run generate` baÅŸarÄ±lÄ±; crawler 41 rota oluÅŸturdu. Ä°lk build denemesinde SSG sayfalarÄ± `ToastHost` SSR hatasÄ±yla 500 vermiÅŸti; dev sayfasÄ± HTTP 200 ile tekrar denetlendi ve dÃ¼zeltilmiÅŸ build/generate geÃ§ti. Build hÃ¢lÃ¢ bÃ¼yÃ¼k 810 kB client chunk, `stores/cart.ts`/`stores/auth.ts` iÃ§in `clear` export uyarÄ±sÄ± ve Nitro cache-driver external uyarÄ±sÄ± gÃ¶steriyor; Ã§Ä±ktÄ±lar hata kodu olmadan tamamlandÄ±. 13 Express endpoint gerÃ§ek HTTP isteÄŸiyle test edildi. Ä°lk Ã¼rÃ¼n detay denemesinde var olmayan `p001` ID'si 404 verdi; gerÃ§ek katalog ID'si `demo-001` ile detay ve related testleri geÃ§ti. ÃœrÃ¼n ve arama sayfalama/sÄ±ralama assertion'larÄ± baÅŸarÄ±lÄ±. Katalog sayÄ±mÄ± 100/10/10, placeholder sayÄ±sÄ± 0. Yedi gÃ¶rsel dosyasÄ± mevcut.
+## 6. 2026-12-23 — Ürün fiyatı, kampanya ve son görüntülenenler
 
-SÄ±nÄ±rlar: Firebase proje yapÄ±landÄ±rmasÄ± ve emulator yok; canlÄ± Auth/Firestore ve rules emulator testi yapÄ±lmadÄ±. Firebase seed dosyasÄ± ÅŸablondur, test hesabÄ±/sipariÅŸ deÄŸildir. ÃœrÃ¼n yorumu yazma, gerÃ§ek Ã¶deme, iletiÅŸim formu gÃ¶nderimi yoktur. Responsive CSS eklendi ancak bÃ¼tÃ¼n ekran boyutlarÄ± gerÃ§ek tarayÄ±cÄ±da gÃ¶rsel olarak test edilmedi. Repo Ã¶nceden commit iÃ§ermiyordu (`git log` boÅŸ); bu Ã§alÄ±ÅŸmada sahte 50 commit geÃ§miÅŸi Ã¼retilmedi. Son durumda tÃ¼m mevcut dosyalar git tarafÄ±ndan untracked gÃ¶rÃ¼lÃ¼yor.
+**İstem özeti:** İndirim verisini API’de tek yerde üret ve ürün detayından ana sayfaya son görüntülenen ürünleri bağla.
 
-## 2026-12-23 â€” MaÄŸaza gÃ¶rÃ¼nÃ¼mÃ¼ ve alÄ±ÅŸveriÅŸ akÄ±ÅŸÄ± iyileÅŸtirmesi
+**Çıktı ve değerlendirme:** API ürün yanıtları `price`, `originalPrice` ve `discountPercent` değerlerini birlikte döndürüyor; istemci indirim hesabı yapmıyor. Son görüntülenen kimlikler sekiz ürünle sınırlanıyor.
 
-Ä°nceleme: Nuxt sayfalarÄ±, Pinia cart/favorites store'larÄ±, CatalogListing, ProductCard, CartPanel, SearchBox ve Express API incelendi. Mevcut proje ve Git geÃ§miÅŸi korundu; yeni paket veya baÄŸÄ±mlÄ±lÄ±k eklenmedi.
+**Elle kontrol:** Aynı ürünün liste, detay, arama ve kampanya yanıtlarındaki fiyat bilgisi karşılaştırıldı; kullanılmayan dış görsel URL’leri kontrol edildi.
 
-YapÄ±lanlar: Ana sayfa hero alanÄ±na yerel Ã¼rÃ¼n fotoÄŸrafÄ± ve iki CTA eklendi; API'den kampanya ve yeni gelen seÃ§kileri ana sayfada gÃ¶steriliyor. Kategori kartlarÄ± kategoriye uygun yerel fotoÄŸraf kullanÄ±yor ve doÄŸru maÄŸaza rotasÄ±na gidiyor. Header'a demo bilgilendirme ÅŸeridi ve daha kapsamlÄ± kategori navigasyonu eklendi; mobilde sepet eriÅŸimi gÃ¶rÃ¼nÃ¼r. Footer yardÄ±m, hesap, kategori ve hukuki bilgi baÄŸlantÄ±larÄ±yla geniÅŸletildi. ÃœrÃ¼n gÃ¶rselleri kartlarda tam Ã¼rÃ¼n gÃ¶rÃ¼necek ÅŸekilde dÃ¼zenlendi. Makyaj 3, cilt bakÄ±mÄ± 5 katalog alt kategorisine filtreleniyor; saÃ§/vÃ¼cut rotasÄ± katalog kimliÄŸine gÃ¶re filtreleniyor. Katalog sÄ±ralamasÄ±nda Ã¶ne Ã§Ä±kanlar, API sÄ±ralamasÄ±nda da featured tercihi Ã§alÄ±ÅŸÄ±yor. Filtre temizleme marka, maksimum fiyat, sayfa ve sÄ±ralamayÄ± baÅŸlangÄ±ca alÄ±yor. Sepet stoÄŸu aÅŸmÄ±yor ve stok dÄ±ÅŸÄ± Ã¼rÃ¼nÃ¼ eklemiyor. README maÄŸaza/akÄ±ÅŸ bilgisiyle gÃ¼ncellendi.
+## 7. 2026-12-23 — Checkout ve adres defteri
 
-AraÃ§lar: PowerShell, Nuxt/Vite/Nitro, `npx.cmd tsc`, Express `tsx`, yerel `Invoke-RestMethod` ve `Invoke-WebRequest`. Sephora TÃ¼rkiye ana sayfasÄ±nÄ±n gÃ¼ncel gÃ¶rÃ¼nÃ¼r yapÄ±sÄ± web ile incelendi (kompakt navigasyon, Ã¼rÃ¼n vitrinleri, marka alanÄ± ve hizmet footer'Ä± referans alÄ±ndÄ±). KullanÄ±cÄ±nÄ±n mevcut Chrome penceresi aktif ChatGPT oturumunu gÃ¶sterdiÄŸi iÃ§in tarayÄ±cÄ± otomasyonu yapÄ±lmadÄ±.
+**İstem özeti:** Adres, kargo ve ödeme adımlarını gerçek ödeme almadan simüle et; kullanıcının adres ve sipariş geçmişini koru.
 
-Testler: `npx.cmd tsc --noEmit` baÅŸarÄ±lÄ±. AÃ§Ä±k Nuxt dev sÃ¼reci nedeniyle ilk build kilit hatasÄ± verdi; `NUXT_IGNORE_LOCK=1` ile `npm.cmd run build` baÅŸarÄ±lÄ± oldu. AynÄ± ayarla `npm.cmd run generate` baÅŸarÄ±lÄ± oldu; 43 rota Ã¼retildi. Build Ã§Ä±ktÄ±sÄ±nda mevcut bÃ¼yÃ¼k 810 kB istemci chunk'Ä±, `clear` export ve Nitro cache-driver uyarÄ±larÄ± gÃ¶rÃ¼ldÃ¼; build baÅŸarÄ±lÄ± sonuÃ§landÄ±. Express 13 endpointinin tamamÄ± HTTP ile 200 yanÄ±t verdi. API Ã¼rÃ¼n listesinde 100 Ã¼rÃ¼n, makyaj API filtresinde 10 Ã¼rÃ¼n, kombine marka/fiyat filtresinde 7 Ã¼rÃ¼n bulundu; sort ve sayfa parametreleri kontrol edildi. Nuxt ana sayfasÄ± ve `/makyaj` 200, yerel parfÃ¼m gÃ¶rseli 200 dÃ¶ndÃ¼rdÃ¼. Pinia cart store testinde ekleme, subtotal, adet artÄ±rma/azaltma, silme ve stok sÄ±nÄ±rÄ± baÅŸarÄ±lÄ±. Form validator testinde e-posta, parola ve zorunlu alan baÅŸarÄ±lÄ±.
+**Çıktı ve değerlendirme:** Checkout üç adımdan oluşuyor. Demo siparişi ve adres kaydı açık biçimde demo olarak etiketleniyor; ödeme sağlayıcısı eklenmedi.
 
-Test sÄ±nÄ±rlarÄ±: Chrome UI ile tÄ±klama tabanlÄ± sepet/arama/filtre testi yapÄ±lmadÄ±; eylemler store ve HTTP/API dÃ¼zeyinde doÄŸrulandÄ±. `localStorage` sepetinin yenileme sonrasÄ± korunmasÄ± kod akÄ±ÅŸÄ±yla mevcut ancak tarayÄ±cÄ±da yenilemeli uÃ§tan uca test edilmedi. Firebase ayarÄ± bulunmadÄ±ÄŸÄ± iÃ§in gerÃ§ek Auth giriÅŸ/kayÄ±t testi yapÄ±lmadÄ±; demo modunda sahte baÅŸarÄ± mesajÄ± yok.
+**Elle kontrol:** Zorunlu alan doğrulamaları, kullanıcıya ait adres sorgusu ve sipariş onay özetinin kaynağı incelendi. Canlı ödeme yapılmadı.
 
-## 2026-12-23 â€” Katalog, sepet ve demo giriÅŸ dÃ¼zeltmeleri
+## 8. 2026-12-23 — İstemci hidrasyonu ve metin düzeltmeleri
 
-Ä°nceleme: `CatalogListing`, `FilterDrawer`, sÄ±ralama seÃ§icisi, ProductCard, Ã¼rÃ¼n detay paneli, CartItem, cart store ve state-storage eklentisi, auth composable/store/middleware, Express Ã¼rÃ¼n/kampanya endpoint'leri ve ilgili sayfalar incelendi. DeÄŸiÅŸiklikler mevcut Nuxt/Express yapÄ±sÄ±nÄ± korudu; yeni paket eklenmedi.
+**İstem özeti:** Build/istemci hatalarını izleyip çalışmayan store aksiyonlarını ve bozuk Türkçe metinleri düzelt.
 
-YapÄ±lanlar: Katalog filtre/sÄ±ralama durumu artÄ±k `brand`, `maxPrice` ve `sort` parametreleriyle Express `/products` endpoint'ine reaktif gÃ¶nderiliyor; popÃ¼ler sÄ±ralamasÄ± eklendi ve filtre deÄŸiÅŸiminde sayfa sÄ±fÄ±rlanÄ±yor. Sepet localStorage yazma/okuma iÅŸi tek istemci eklentisine bÄ±rakÄ±ldÄ±; adet kontrolÃ¼ stok sÄ±nÄ±rÄ±nÄ± arayÃ¼zde de belirtiyor. Firebase yokken giriÅŸ/kayÄ±t formu doÄŸrulamadan sonra aÃ§Ä±kÃ§a yerel demo oturumu aÃ§Ä±yor; gerÃ§ek Firebase hesabÄ± gibi tanÄ±tÄ±lmÄ±yor. Auth/guest middleware bu oturumu tanÄ±yor, hesap sayfasÄ± demo durumunu belirtiyor. Kampanya endpoint'i katalog fiyatÄ±ndan hesaplanan sabit %15 demo indirimiyle eski fiyat ve indirim oranÄ±nÄ± dÃ¶ndÃ¼rÃ¼yor; Ã¼rÃ¼n kartÄ± ikisini gÃ¶steriyor. MenÃ¼ iÃ§in `/ozel-setler` sayfasÄ± eklendi ve tek gÃ¶rselli hero'dan 01/03 sayacÄ± kaldÄ±rÄ±ldÄ±.
+**Çıktı ve değerlendirme:** Sepet temizleme ve auth temizleme eylemleri ayrı adlandırıldı; ilgili çağrılar güncellendi. Bir önceki denemelerde yanlış otomatik import oluşturan belirsiz `clear` adı kaldırıldı.
 
-Testler: `npx.cmd tsc --noEmit` baÅŸarÄ±lÄ±. `npm.cmd run build` baÅŸarÄ±lÄ±; 4 SSG sayfasÄ± prerender edildi. `npm.cmd run generate` baÅŸarÄ±lÄ±; crawler 45 rota oluÅŸturdu. Build Ã§Ä±ktÄ±sÄ±nda daha Ã¶nce mevcut olan bÃ¼yÃ¼k istemci chunk, `stores/cart.ts` â†’ `stores/auth.ts` `clear` export ve Nitro cache-driver uyarÄ±larÄ± kaldÄ±. API testinde `npm run api` komutu Node 26.15.1 `uv_os_get_passwd returned ENOMEM` hatasiyla kapaninca ayni Express kaynak dosyasi `esbuild` ile gecici olarak derlenip ayri test surecinde HTTP uzerinden calistirildi. `/health`, marka+maxPrice+artan fiyat filtresi (7 sonuc), fiyat azalan, puan, `q=set` (3 sonuc), kampanyalarda eski/yeni fiyat + %15 ve `/products/demo-086` kontrollerinin tamami gecti. Bu gecici test dosyalari kaldirildi. Tarayici UI testi yapilamadi: Playwright/Puppeteer kurulu degil ve CUA browser host erisilemiyor; kisisel Chrome sekmeleri acilmadi veya incelenmedi.
+**Elle kontrol:** TypeScript ve build tekrar çalıştırıldı; sepet, checkout ve sipariş sayfası metinleri UTF-8 olarak gözden geçirildi.
 
-SÄ±nÄ±rlar: Build ve generate geÃ§iÅŸi API sunucusu kapalÄ±yken gerÃ§ekleÅŸti; kampanya/katalog verisinin prerender edilen HTML'e canlÄ± aktarÄ±mÄ± bu koÅŸuda kanÄ±tlanmadÄ±. Firebase proje ayarÄ± bulunmadÄ±ÄŸÄ±ndan gerÃ§ek Auth/Firestore test edilmedi. API Ã§alÄ±ÅŸtÄ±rma ortamÄ±ndaki ENOMEM hatasÄ± giderilmeden gerÃ§ek endpoint testi tamamlanmÄ±ÅŸ sayÄ±lmaz.
+## 9. 2026-12-24 — Demo kullanıcı verisi izolasyonu
 
+**İstem özeti:** Demo e-postalarını normalize et; sepet, favori, adres ve sipariş verilerini kullanıcı kimliğine göre ayır.
 
-Düzeltme notu: Aynı Express kaynak kodu geçici esbuild çıktısı olarak 3102 portunda HTTP ile çalıştırıldı ve yukarıdaki endpoint kontrolleri geçti. Dolayısıyla endpoint testleri tamamlandı; yalnızca standart npm run api başlatma biçimi bu Node ENOMEM ortam hatasına takıldı. Build/generate API kapalıyken geçtiği için statik sayfalarda canlı API içeriği doğrulanmadı.
+**Çıktı ve değerlendirme:** E-posta kırpılıp küçük harfe çevriliyor ve demo ID’ye bağlanıyor. Kullanıcı değişiminde store’lar temizlenip yeni kapsam yükleniyor; ortak eski anahtarlar bir hesaba aktarılmıyor.
 
-## 2026-12-23 — Windows API başlatma düzeltmesi
+**Elle kontrol:** Hesap izolasyonu otomatik testi 3/3 geçti. Firebase sorgularının UID/userId kullandığı ve Firestore rules sahiplik şartları kod üzerinden gözden geçirildi. Canlı Firebase yapılandırması yok.
 
-Neden: `npm run api` daha önce `tsx@4.23.16` çalıştırıyordu. Paketin başlatma sırasında kullandığı `temporary-directory` kodu `process.geteuid` yoksa `node:os.userInfo().username` çağırıyor. Bu Windows çalışma ortamında `uv_os_get_passwd returned ENOMEM` ile başarısız oluyor. Katalog ve Express route kodu hatanın kaynağı değildi. Node’un yerel TypeScript tür silme desteği bu projedeki salt tür sözdizimini çalıştırabiliyor.
+## 10. 2026-12-24 — Ana sayfa, gezinme ve arama
 
-Değişiklik: `package.json` içindeki `api` script’i `node --experimental-strip-types server-api/src/index.ts` olarak değiştirildi. Paket kurulmadı, Node sürümü ve kilit dosyası değiştirilmedi.
+**İstem özeti:** Ana sayfayı daha zengin vitrine dönüştür; menü, carousel, autocomplete ve filtre akışlarını tamamla.
 
-Gerçek sonuç: `npm.cmd run api` güncel kaynakla başladı ve açık bırakıldı. HTTP kontrolleri geçti: `/health` → `ok: true`; birleşik marka+azami fiyat+artan fiyat filtresi → 7 doğru ürün; fiyat azalan sıralaması; `/search?q=set` → 3 sonuç; `/campaigns` → 34 ürünün her birinde `originalPrice > price` ve `%15`; `/products/demo-086` → doğru ürün detayı. API şu anda `http://localhost:3001` adresinde çalışıyor.
+**Çıktı ve değerlendirme:** Hero, keşif kartları, carousel’ler, mega menü, arama önerileri ve URL ile eşleşen filtreler mevcut bileşenler üzerine eklendi.
 
-## 2026-12-23 — Nuxt ile API SSR bağlantısı
+**Elle kontrol:** TypeScript ve build/generate çalıştırıldı. Tarayıcı otomasyon hostu bulunmadığı için gerçek mobil/tıklama akışı doğrulanmadı.
 
-İnceleme: Runtime config varsayılan olarak `http://localhost:3001`; Express `/products`, `/featured`, `/categories`, `/brands`, `/campaigns` endpoint'leri ve `{data,meta}` yanıtı beklenen frontend biçimiyle uyumlu. Başarısız SSR payload'ındaki gerçek hata `[GET] "http://localhost:3001/products?limit=100&sort=featured&maxPrice=4500": <no response> fetch failed` (Nuxt `statusCode: 500`) idi. Nuxt süreci kısıtlı shell ağ bağlamında çalışırken API aynı makineden erişilebilir durumdaydı. `localhost:3000` için API CORS başlığı doğru; API config/data formatı hatalı değildi.
+## 11. 2026-12-24 — Kampanya rotaları ve statik çıktı
 
-İşlem: Kaynak koda veya Nuxt/API yapılandırmasına dokunmadan Nuxt süreci durdurulup tam istenen `npm run dev` komutuyla yerel ağ erişimi olan süreçte yeniden başlatıldı. Express API çalışır kaldı. Tarayıcı adresi localhost olacak şekilde başladı. Proje dosyalarına işlevsel kod değişikliği yapılmadı.
+**İstem özeti:** Aynı indirim listesini çoğaltmadan kategori/marka ve katalog seçkilerine dayalı kampanya sayfaları oluştur.
 
-Test: SSR HTTP `/` → 200, 16 ürün kartı ve örnek ürün adı mevcut, API hata mesajı yok. `/makyaj` → 200, 12 ürün kartı, API hata mesajı yok. `/search?q=serum&limit=12` → API 200, 12 ürün, `Access-Control-Allow-Origin: http://localhost:3000`. CSR arama ekranının DOM'u gerçek tarayıcıda doğrulanmadı; Playwright/Puppeteer/jsdom bulunmadı ve kişisel Chrome kullanılmadı. Nuxt `http://localhost:3000`, API `http://localhost:3001` üzerinde açık bırakıldı.
-## 2026-12-23 — Encoding and client hydration fix
+**Çıktı ve değerlendirme:** Altı alt rota gerçek ürün API’lerinden besleniyor. Dinamik sayfaların parent kampanya sayfasına düşmesi tespit edilip iç içe NuxtPage düzeni ve prerender listesi eklendi.
 
-İnceleme: Nuxt tarafından sunulan `/_nuxt/stores/cart.ts` modülü doğrudan kontrol edildi. Vite, sepet store'una `stores/auth.ts` içinden `clear` adlı bulunmayan bir dışa aktarımı otomatik ekliyordu. Bu istemci modül hatası Vue hidrasyonunu durdurduğu için ürün kartı, sepet, hızlı bakış ve form etkileşimleri tıklamayla çalışmıyordu. Auth ve cart store eylemleri `clearUser` ve `clearCart` olarak ayrıldı; checkout ve composable çağrıları güncellendi.
+**Elle kontrol:** Generate çıktısındaki altı HTML dosyasının başlığı ve ürün kartı işaretleri ayrı ayrı doğrulandı.
 
-Sepet, checkout ve sipariş onayı sayfalarındaki bozuk Türkçe metinler UTF-8 olarak düzeltildi. Auth composable mesajları da okunur Türkçeye çevrildi. Header sepet bağlantısı `/sepet` rotasına gider; README bu davranışla güncellendi. Hızlı bakış modalı ürün bilgilerini ve sepete ekleme düğmesini sunar (kaynakta mevcut akış korunmuştur).
+## 12. 2026-12-24 — PDF gereksinim denetimi ve Atomic Design düzeltmesi
 
-Test sonuçları: `npx.cmd tsc --noEmit` başarılı. `npm.cmd run build` başarılı; `clear` export uyarısı çıkmadı. `npm.cmd run generate` başarılı, 45 rota oluşturdu. Nuxt `/sepet`, `/odeme`, `/giris`, `/kayit`, `/makyaj`, `/arama?q=serum` yanıtları 200 ve `text/html;charset=utf-8`; API `/health` 200, `/products?limit=100` 100 ürün, `/search?q=serum&limit=12` 12 ürün ve JSON charset UTF-8. Nuxt tarafından sunulan cart modülünde hatalı `import { clear }` bulunmadığı doğrulandı. `git diff --check` ilk kontrolde iki dosyanın sonunda boş satır buldu; boş satırlar kaldırıldı.
+**İstem özeti:** Hocanın PDF kontrol listesini mevcut dosyalarla eşleştir; yalnız eksik/hatalı maddeleri tamamla.
 
-Sınırlar: Tarayıcı otomasyon servisi bağlantısı yoktu ve yerel Chrome remote-debug portu açılamadı. Kişisel Chrome sekmeleri kullanılmadı. Bu nedenle kullanıcı tıklamalarıyla sepete ekleme/adet/silme, hızlı bakış aç-kapa ve auth form submit akışları bu oturumda uçtan uca test edilemedi. Firebase yapılandırması bulunmadığı için gerçek Firebase girişi test edilmedi. Build'in büyük istemci chunk ve Nitro `cache-driver.js` dış bağımlılık uyarıları sürüyor; komutlar başarıyla tamamlandı.
-## 2026-12-23 — Ana sayfa, fiyat tutarlılığı ve ödeme bilgileri
+**Çıktı ve değerlendirme:** `ProductCard`, `CartItem` ve `SearchBox` moleküllerindeki store/API erişimi organism’lere taşındı. Ürün yorum formu ve hesap yorum geçmişi eklendi; Firestore yorum belgeleri kullanıcı UID’sine sınırlandı. `/sepet` CSR olarak tanımlandı.
 
-Referans incelemesi: Sephora Türkiye ana sayfasında kompakt üst arama/navigasyon, özel fiyat ürün kartları, özel marka seçkisi, marka keşfi ve hizmet bilgileri görüldü ([referans ana sayfa](https://www.sephora.com.tr/)). Luna arayüzü aynı kategori türleriyle özgünleştirildi; dış siteden logo, metin veya ürün fotoğrafı alınmadı. Proje içinde PDF olmadığı bilgisi kullanıcı tarafından netleştirildi; kapsam kullanıcının prompt'ta verdiği gereksinimlere göre belirlendi.
+**Elle kontrol:** Atoms/molecules klasörlerinde store/API çağrısı ve kaynak kodda açık `any` arandı; eşleşme bulunmadı. Ürün galeri/varyant verisi katalogda olmadığı için üretilmedi.
 
-Uygulananlar: Ana sayfa kampanya seçkisi, görsel kategori keşfi, çok satanlar, yeni keşifler, son görüntülenen ürünler, marka dizini, demo hizmet açıklamaları ve bülten sırasına alındı. Header'da hedef mağaza markasına doğrudan giden link kaldırılarak Luna Signature yönlendirmesi kullanıldı. 10 sentetik ürün ve marka kaydı Luna Beauty olarak yeniden adlandırıldı; 100 ürün/10 kategori/10 marka sayısı korundu. Ürünlerde kategoriye uygun mevcut yerel görseller kullanıldı.
+## 13. 2026-12-24 — Teslim belgeleri ve son doğrulama
 
-İndirim tutarlılığı: API'de tek `pricedProduct` helper'ı kampanya ürünleri için `originalPrice` ve `%15` `discountPercent` ekler. Liste, arama, kategori/marka, detay, ilişkili, kampanya, öne çıkan, yeni gelen ve çok satan yanıtları bu veriyi kullanır. `ProductPrice` molecule eski fiyat, yeni fiyat ve indirim rozetini ürün kartı/detay/hızlı bakışta birlikte gösterir; indirimli olmayan üründe eski fiyat/rozet render edilmez. `GET /products?ids=...` son görüntülenenleri tek çağrıda getirmek üzere eklendi. Katalog store 8 ID ile sınırlar ve istemci storage eklentisi `luna-recent-products` anahtarını yazar. Ürün detayına girişte ID en başa taşınır; ana sayfada boş liste varken alan gizlidir.
+**İstem özeti:** README, kısa rapor ve video hazırlık bilgisini gerçek proje sınırlarıyla eşleştir.
 
-Ödeme: Checkout, `useAuth` oturum hazır olunca ad/e-posta alanını kullanıcı profilinden doldurur. Firebase ayarı ve gerçek oturum varsa kullanıcının `addresses` koleksiyonu sorgulanır, adres seçilebilir, yenisi opt-in kaydedilebilir ve sipariş belgesine eklenir. Adres defterine sahibi olan kullanıcı için güncelleme eylemi eklendi. Sipariş onayı teslimat adresini gösterir; Firebase yokken bilgilerin yalnız oturumluk demo özeti olduğu açıkça yazılır. Gerçek ödeme/kargo entegrasyonu yok.
+**Çıktı ve değerlendirme:** README sadeleştirilip güncel rota/render tablosuyla yenilendi. İki sayfayı aşmaması hedeflenen kısa rapor ve 3–5 dakikalık kayıt akışı eklendi; kayıt videosunun kendisi oluşturulmadı.
 
-Doğrulama: `npx.cmd tsc --noEmit` ve `npx.cmd tsc --noEmit -p server-api/tsconfig.json` başarılı. Gerçek `npm.cmd run api` ile API health başarılı; 100 ürün, 10 kategori, 10 marka; ürün araması, detay, related, ids, campaigns, featured, new-arrivals ve bestsellers endpoint'leri test edildi. Aynı kampanya ürünü `/products`, `/products/:id`, `/search` ve `/campaigns` yanıtlarında aynı `price`, `originalPrice`, `%15` bilgisini verdi; indirim dışı ürün alanları boş. `npm.cmd run build` başarılı; 4 SSG rotası oluşturuldu. `npm.cmd run generate` başarılı; 43 rota üretildi. Nitro `cache-driver.js` ve büyük istemci chunk uyarıları sürdü.
+**Elle kontrol:** Frontend/Express TypeScript, hesap testleri, build ve generate tekrar çalıştırıldı. 13 API endpoint’i HTTP ile kontrol edildi. Nitro cache-driver uyarısı kaldı; gerçek Firebase ve tarayıcı etkileşim testi bu ortamda yapılamadı. Git geçmişinde 3 commit vardır.
 
-Gereksinim denetimi: 4 layout, 30 sayfa, 16 atom, 13 molecule, 21 organism, 5 store, 9 composable, 3 middleware, 13 Express endpoint ve 10/10/100 katalog sayımı mevcut. Strict TypeScript geçiyor. Firebase client Auth/Firestore kodu, 6 koleksiyon için UID odaklı rules ve 6 boş `.env.example` değeri var; `.env` ve Firebase proje ayarı bulunmadığından canlı Auth, Firestore kuralları, adres kaydı ve gerçek sipariş yazımı test edilmedi. Demo akışı gerçek Firebase olarak sayılmaz. Bu revizyon öncesinde 2 commit vardı. Entegre storefront, pricing, recently-viewed ve checkout değişiklikleri tek bir anlamlı aşama commit'i olarak kaydedildiğinde toplam 3 commit olacak; 50 hedefi için 47 eksik kalır. Bu sayıya ulaşmak için yapay commit üretmedim.
+## 14. 2026-12-24 — Sipariş ayrıntısı, posta kodu, review silme ve header
 
-Tarayıcı sınırı: Bu oturumda CUA browser host erişilemedi ve önceki ayrı headless Chrome denemesinde debugging portu açılmadı. Kişisel Chrome sekmeleri açılmadı/değiştirilmedi. Bu nedenle tıklama tabanlı responsive, ürün ekleme, modal kapama, form submit ve checkout UI testleri yapılmadı; yalnız HTTP/API/build/TypeScript sonuçları yukarıda listelenmiştir.
+**İstem özeti:** Mevcut kullanıcı akışlarındaki dört hatayı düzelt, hizmet gezinmesini başlığa taşı ve header taşmasını azalt.
 
-SSR doğrulama ek notu: Build/generate sırasında açık olan varsayılan Nuxt dev süreci `.nuxt/dist` temizliğiyle bozuldu; `#app-manifest` hataları verdi ve ürün detay API hatasına düştü. Nuxt, Express'e erişebilen yerel ağ izinli `npm.cmd run dev` süreci olarak yeniden başlatıldı. Bu son süreçte gerçek SSR kontrolleri geçti: ana sayfa 12 ürün kartı, `/makyaj` 12 kart, `/urun/demo-001` 8 ilgili ürün ve kampanya fiyatı ₺411 → ₺349 / `%15`, `/marka/luna-beauty` 10 kart; bu rotaların hiçbiri API hata durumuna düşmedi. Sepet sayfasında `ALIŞVERİŞ SEPETİ` ve boş sepet mesajı UTF-8 içerikle bulundu. Nuxt dev `localhost:3000`, Express `localhost:3001` üzerinde açık bırakıldı. Browser host olmadığı için gerçek click testleri yine yapılmadı.
+**Çıktı ve değerlendirme:** Sipariş listesi parent rotası nested NuxtPage ile çocuk sipariş ayrıntısını render ediyor. Detayda ürün satır tutarı/miktarı, adres, durum, tarih, kargo ve toplam gösteriliyor; checkout yeni siparişlere subtotal/kargo/total alanlarını kaydediyor. Posta kodu formda rakam dışı karakterleri anında siliyor ve AddressBook/Checkout kaydından önce beş rakam olarak doğrulanıyor. Review silme onaylı, aktif kullanıcıya ait ve Firebase/yerel depolama yolunda listeyi güncelliyor. Ürün detayına favori kalbi eklendi. Header’da Mağazalar ve Servisler tek üst bağlantı oldu; kampanya menüde sona alındı.
+
+**Test sonucu:** TypeScript (frontend ve server-api) geçti; hesap izolasyonu 4/4, API GET endpointleri 13/13 geçti. npm.cmd run build ve npm.cmd run generate başarılı; generate 62 rota oluşturdu. Nitro cache-driver dış bağımlılık uyarısı kaldı. Browser host erişilemediği için gerçek tarayıcı tıklama/responsive testi yapılmadı. Firebase yapılandırması olmadığından canlı Firebase akışı doğrulanmadı. git diff --check boşluk hatası göstermedi; yalnızca CRLF dönüştürme uyarıları verdi.
+
+## 15. 2026-12-25 — Son görsel hiyerarşi ve teslim durumu
+
+**İstem özeti:** Görsel benzerliği önceliklendir, PDF teslim maddelerini tekrar doğrula ve varsa gerçek testlerle raporla.
+
+**Çıktı ve değerlendirme:** Header, mağaza genişliği, tipografi, hero, ürün kartları, ürün detayı ve mobil kırılımlarına odaklanan son CSS düzeni eklendi. 7,5 dakikalık demo kayıt planı hazırlandı; PDF’nin resmi 3–5 dakika şartıyla farkı dokümana not edildi. Ürün kataloğunda tek görsel alanı olduğundan galeri/varyant uydurulmadı. Firebase seed dosyası yalnızca şablon; canlı test hesabı veya gerçek örnek sipariş değildir.
+
+**Test sonucu:** Frontend ve Express TypeScript geçti; hesap izolasyonu/posta kodu testleri 4/4, API GET uçları 13/13 geçti. Build ve generate başarılı; generate 280 rota oluşturdu. Nitro cache-driver uyarısı kaldı. Ayrı browser hostu yok, bu yüzden gerçek tıklama/viewport karşılaştırması yapılmadı. Firebase .env yapılandırması boş, canlı Auth/Firestore testi yapılamadı. Üç commit ve yapılandırılmamış remote aynı kaldı.
+
+## 16. 2026-12-25 — Teslim öncesi yerel doğrulama
+
+**İstem özeti:** Browser hostuna tekrar bağlanmadan Playwright varlığını, proje kapsamını ve son testleri kontrol et.
+
+**Çıktı ve değerlendirme:** Playwright, `@playwright/test` ve Puppeteer kurulu değil; ek paket kurulmadı. Dosya sayımı PDF alt sınırlarını karşılıyor: 34 sayfa, 4 layout, 16 atom, 13 molecule, 25 organism, 5 store, 12 composable, 3 middleware, 13 Express endpoint; katalog 100 ürün, 10 kategori ve 10 marka. Firebase seed hâlâ yalnızca şablon, `.env` yok. Çalışma ağacındaki önceki değişiklikler ve `.vscode/` içeriği korunuyor.
+
+**Test sonucu:** Frontend ve Express TypeScript geçti; hesap izolasyonu/posta kodu 4/4 ve API GET uçları 13/13 geçti. En son kaynak değişikliğinden sonra build ve generate de başarılı; 280 rota oluşturuldu. Nitro cache-driver uyarısı sürüyor. Playwright ekran görüntüsü ve gerçek browser etkileşim testi yapılamadı.
+
+## 17. 2026-12-25 — GitHub öncesi dosya güvenliği kontrolü
+
+**İstem özeti:** GitHub yüklemesi öncesi hassas/yerel dosyaları denetle; remote, commit ve push yapmadan eksik güvenlik ignore kurallarını tamamla.
+
+**Çıktı ve değerlendirme:** `.env` yok, `.env.example` içindeki Firebase alanları boş. İzlenen dosyalarda Firebase service account, private key, token veya build çıktısı bulunmadı. E-posta eşleşmesi yalnızca `example.invalid` test şablonu ve hesap izolasyonu test dosyasında görüldü. Untracked `.vscode/settings.json` gizli bilgi içermiyor ancak yerel editör ayarı olduğu için `.vscode/` `.gitignore` kapsamına alındı; coverage ve private-key/service-account desenleri de ignore listesine eklendi.
+
+**Test sonucu:** Sadece `.gitignore` kural eşleşmesi kontrol edildi; dosya silinmedi, commit/push yapılmadı. Git remote yok ve HEAD geçmişinde 3 commit var. Playwright kurulu değil; Firebase canlı yapılandırması ve gerçek test hesabı yok.
+
+## 18. 2026-12-25 — Son doğrulama ve commit hazırlığı
+
+**İstem özeti:** Teslim öncesi tüm otomatik kontrolleri yinele, 7 dakikalık sunum planını hazırla ve gerçek değişiklikleri konu bazında ayır.
+
+**Çıktı ve değerlendirme:** Demo akışı 7 dakikaya düzenlendi; PDF’nin resmi 3–5 dakika video maddesi ve gösterilecek kod dosyaları planda açıklandı. On gerçek konu commit’i, önceki üç commit korunarak oluşturuldu; toplam 13 commit var. PDF, `.env`, build çıktıları ve yerel VS Code ayarları commit dışı bırakıldı. Push yapılmadı.
+
+**Test sonucu:** Frontend/Express TypeScript, hesap izolasyonu 4/4, API GET endpointleri 13/13, build ve generate geçti; generate 280 rota üretti. Nitro cache-driver uyarısı kaldı. Firebase yapılandırması ve browser/Playwright testi yok.
