@@ -48,11 +48,11 @@ function closeMenu(): void { menu.value = ''; serviceMenuOpen.value = false; ui.
         <NuxtLink class="header-icon-link account-icon" :to="auth.user ? '/hesabim/profil' : '/giris'" aria-label="Kullanıcı hesabı">♙</NuxtLink>
         <button class="header-cart header-cart--drawer" type="button" :aria-label="`Sepeti aç, ${cart.itemCount} ürün`" @click="ui.cartDrawerOpen = true"><span aria-hidden="true">♧</span><span>Sepet ({{ cart.itemCount }})</span></button>
       </div>
-      <button class="menu-toggle" type="button" :aria-expanded="ui.mobileMenuOpen" aria-label="Menüyü aç" @click="ui.toggleMobileMenu()">{{ ui.mobileMenuOpen ? '×' : '☰' }}</button>
+      <button class="menu-toggle" type="button" :aria-expanded="ui.mobileMenuOpen" aria-controls="primary-navigation" :aria-label="ui.mobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'" @click="ui.toggleMobileMenu()">{{ ui.mobileMenuOpen ? '×' : '☰' }}</button>
     </div>
-    <nav class="main-nav" :class="{ 'main-nav--open': ui.mobileMenuOpen }" aria-label="Ana menü" @mouseleave="menu = ''">
+    <nav id="primary-navigation" class="main-nav" :class="{ 'main-nav--open': ui.mobileMenuOpen }" aria-label="Ana menü" @mouseleave="menu = ''">
       <div v-for="link in links" :key="link.to" class="nav-item" @mouseenter="menu = menus[link.kind] ? link.kind : ''">
-        <NuxtLink :class="{ 'nav-sale': link.kind === 'sale' }" :to="link.to" @focus="menu = menus[link.kind] ? link.kind : ''">{{ link.label }}</NuxtLink>
+        <NuxtLink :class="{ 'nav-sale': link.kind === 'sale' }" :to="link.to" @focus="menu = menus[link.kind] ? link.kind : ''" @click="closeMenu">{{ link.label }}</NuxtLink>
         <button v-if="menus[link.kind]" class="nav-submenu-toggle" type="button" :aria-label="`${link.label} alt menüsünü aç`" :aria-expanded="menu === link.kind" @click.stop="menu = menu === link.kind ? '' : link.kind">⌄</button>
         <div v-if="menus[link.kind] && menu === link.kind" class="mega-menu">
           <div><span class="eyebrow">{{ link.label }} KOLEKSİYONU</span><h3>Güzellik seçkini keşfet</h3><p>Katalogdaki ürün grupları ve marka seçkileri.</p><NuxtLink :to="link.to" @click="closeMenu">Tümünü görüntüle →</NuxtLink></div>

@@ -159,3 +159,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** Added automated coverage for email, password/confirmation, required/address, and Turkish postal-code validation. Added the `test:forms` package script.
 
 **Checks:** `npm.cmd run test:forms` passed 4/4.
+
+
+## 21. 2026-12-25 ? Mobile navigation accessibility
+
+**Work:** The mobile navigation toggle now announces its current action, identifies the controlled navigation landmark, and closes the menu when a top-level route is chosen.
+
+**Checks:** `npm.cmd exec -- vue-tsc --noEmit` passed. No browser-driven mobile interaction test was available.
