@@ -7,10 +7,14 @@ const products = ref<Product[]>([])
 const pending = ref(false)
 const error = ref(false)
 const mounted = ref(false)
+let requestVersion = 0
 onMounted(() => { mounted.value = true })
 
 watch(() => [...catalog.recentProductIds], async (ids) => {
-  if (!ids.length) { products.value = []; return }
+  const version = ++requestVersion
+  products.value = []
+  error.value = false
+  if (!ids.length) { products.value = []; pending.value = false; return }
   pending.value = true
   error.value = false
   try {
@@ -18,12 +22,13 @@ watch(() => [...catalog.recentProductIds], async (ids) => {
       baseURL: String(config.public.apiBase),
       query: { ids: ids.join(','), limit: ids.length }
     })
+    if (version !== requestVersion) return
     const byId = new Map(response.data.map((product) => [product.id, product]))
     products.value = ids.map((id) => byId.get(id)).filter((product): product is Product => Boolean(product))
   } catch {
-    error.value = true
+    if (version === requestVersion) error.value = true
   } finally {
-    pending.value = false
+    if (version === requestVersion) pending.value = false
   }
 }, { immediate: true })
 </script>
