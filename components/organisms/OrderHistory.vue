@@ -14,7 +14,7 @@ async function loadOrders(userId: string): Promise<void> {
   orders.value = []
   error.value = ''
   if (!firebase) {
-    orders.value = readAccountData(userId, 'orders', [])
+    orders.value = readAccountData<Order[]>(userId, 'orders', [])
       .filter((order) => order.userId === userId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     return

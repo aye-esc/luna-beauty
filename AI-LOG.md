@@ -145,3 +145,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Çıktı ve değerlendirme:** Demo akışı 7 dakikaya düzenlendi; PDF’nin resmi 3–5 dakika video maddesi ve gösterilecek kod dosyaları planda açıklandı. On gerçek konu commit’i, önceki üç commit korunarak oluşturuldu; toplam 13 commit var. PDF, `.env`, build çıktıları ve yerel VS Code ayarları commit dışı bırakıldı. Push yapılmadı.
 
 **Test sonucu:** Frontend/Express TypeScript, hesap izolasyonu 4/4, API GET endpointleri 13/13, build ve generate geçti; generate 280 rota üretti. Nitro cache-driver uyarısı kaldı. Firebase yapılandırması ve browser/Playwright testi yok.
+
+
+## 19. 2026-12-25 ? Strict typing and final Firebase probe
+
+**Work:** Fixed the `OrderHistory` fallback generic so orders retain their `Order[]` type, and reset the autocomplete request data with the declared `null` empty state. Verified all six Firebase public config entries are present in the local `.env` without printing or staging their values. A read-only Firebase Auth request reached the service. The read-only Firestore SDK request returned `invalid-argument`; the unauthenticated REST probe reached the endpoint (HTTP 400), so Firestore access and UID security rules are not confirmed.
+
+**Checks:** Frontend TypeScript, Express TypeScript, and `vue-tsc` passed. Account isolation/postal code tests passed 4/4. API route smoke passed 13/13. `npm run build` and `npm run generate` passed; generate prerendered 62 routes. Nitro still emits the unresolved `cache-driver.js` external dependency warning. No browser interaction test or authenticated Firestore test was run.

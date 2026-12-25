@@ -19,7 +19,7 @@ watch(debounced, async (value) => {
   const version = ++requestVersion
   hasSearched.value = false
   if (value.trim().length < 2) {
-    request.data.value = undefined
+    request.data.value = null
     return
   }
   await request.refresh()
