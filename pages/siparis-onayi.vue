@@ -3,10 +3,13 @@ definePageMeta({ layout: 'checkout' })
 usePageSeo('Sipariş onayı', 'Demo sipariş özetini görüntüle.')
 interface DemoOrder { name: string; email: string; total: number; count: number; address?: { fullName: string; line: string; district: string; city: string; postalCode: string }; stored?: boolean }
 const order = ref<DemoOrder | null>(null)
+const auth = useAuth()
 onMounted(() => {
-  const raw = sessionStorage.getItem('luna-demo-order')
+  const userId = auth.user.value?.id ?? 'guest'
+  const key = `luna:order-confirmation:${encodeURIComponent(userId)}`
+  const raw = sessionStorage.getItem(key)
   if (!raw) return
-  try { order.value = JSON.parse(raw) as DemoOrder; sessionStorage.removeItem('luna-demo-order') }
+  try { order.value = JSON.parse(raw) as DemoOrder; sessionStorage.removeItem(key) }
   catch { order.value = null }
 })
 const total = computed(() => order.value

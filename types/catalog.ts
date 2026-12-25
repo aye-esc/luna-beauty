@@ -63,6 +63,9 @@ export interface Order {
   userId: string
   items: CartItem[]
   subtotal: number
+  shippingCost?: number
+  shippingMethod?: 'standard' | 'express'
+  total?: number
   address: Address
   status: 'created' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
   createdAt: string
@@ -114,4 +117,12 @@ export interface ApiList<T> extends ApiResponse<T[]> {
 
 export interface ApiProduct {
   data: Product
+}
+
+export interface SearchSuggestion {
+  id: string
+  name: string
+  brand: string
+  image: string
+  price: number
 }

@@ -7,5 +7,8 @@ export function useFormValidation() {
   }
   function validateRequired(value: string, field: string, min = 2): string | undefined { return value.trim().length >= min ? undefined : `${field} en az ${min} karakter olmalı.` }
   function validateAddress(value: string): string | undefined { return validateRequired(value, 'Adres', 8) }
-  return { validateEmail, validatePassword, validateRequired, validateAddress }
+  function validatePostalCode(value: string): string | undefined {
+    return /^[0-9]{5}$/.test(value.trim()) ? undefined : 'Posta kodu 5 rakamdan oluşmalı.'
+  }
+  return { validateEmail, validatePassword, validateRequired, validateAddress, validatePostalCode }
 }

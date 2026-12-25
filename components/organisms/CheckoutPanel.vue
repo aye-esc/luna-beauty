@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
-import { addDoc, collection, getDocs, query, serverTimestamp, where } from 'firebase/firestore'
-import type { Address } from '~/types/catalog'
+import type { Address, Order } from '~/types/catalog'
+import { readAccountData, writeAccountData } from '~/composables/useAccountStorage'
 
 const cart = useCartStore()
 const auth = useAuth()
@@ -21,8 +21,10 @@ const shipping = ref<'standard' | 'express'>('standard')
 const accepted = ref(false)
 const error = ref('')
 const busy = ref(false)
+let accountLoadVersion = 0
 
 const total = computed(() => cart.subtotal + (shipping.value === 'express' ? 99 : 0))
+const shippingCost = computed(() => shipping.value === 'express' ? 99 : 0)
 const formattedTotal = computed(() => new Intl.NumberFormat('tr-TR', {
   style: 'currency', currency: 'TRY', maximumFractionDigits: 0
 }).format(total.value))
@@ -43,15 +45,23 @@ function selectAddress(): void {
   phone.value = ''; addressLine.value = ''; city.value = ''; district.value = ''; postalCode.value = ''
 }
 
-onMounted(async () => {
-  await auth.waitForReady()
+async function loadAccountData(): Promise<void> {
+  const version = ++accountLoadVersion
   const user = auth.user.value
+  savedAddresses.value = []
+  selectedAddressId.value = ''
+  name.value = ''; email.value = ''; phone.value = ''; addressLine.value = ''; city.value = ''; district.value = ''; postalCode.value = ''
   if (!user) return
   name.value = user.displayName ?? ''
   email.value = user.email
-  if (!firebase) return
+  if (!firebase) {
+    savedAddresses.value = readAccountData(user.id, 'addresses', [])
+    return
+  }
   try {
+    const { collection, getDocs, query, where } = await import('firebase/firestore/lite')
     const result = await getDocs(query(collection(firebase.db, 'addresses'), where('userId', '==', user.id)))
+    if (version !== accountLoadVersion || auth.user.value?.id !== user.id) return
     savedAddresses.value = result.docs.map((item) => ({ id: item.id, ...item.data() }) as Address)
     const firstAddress = savedAddresses.value[0]
     if (firstAddress) {
@@ -59,8 +69,13 @@ onMounted(async () => {
       applyAddress(firstAddress)
     }
   } catch {
-    error.value = 'Kayıtlı adresler alınamadı. Yeni adresi aşağıya girebilirsin.'
+    if (version === accountLoadVersion) error.value = 'Kayıtlı adresler alınamadı. Yeni adresi aşağıya girebilirsin.'
   }
+}
+
+onMounted(async () => { await auth.waitForReady(); await loadAccountData() })
+watch(() => auth.user.value?.id ?? '', () => {
+  if (import.meta.client && auth.ready.value) void loadAccountData()
 })
 
 function next(): void {
@@ -71,6 +86,7 @@ function next(): void {
       ?? validation.validateAddress(addressLine.value)
       ?? validation.validateRequired(city.value, 'Şehir')
       ?? validation.validateRequired(district.value, 'İlçe')
+      ?? validation.validatePostalCode(postalCode.value)
       ?? (!/^[0-9+()\s-]{10,}$/.test(phone.value) ? 'Geçerli bir telefon numarası girin.' : undefined)
       ?? ''
     if (!error.value) step.value = 'shipping'
@@ -81,6 +97,8 @@ function next(): void {
 }
 
 async function submit(): Promise<void> {
+  const postalCodeError = validation.validatePostalCode(postalCode.value)
+  if (postalCodeError) { step.value = 'address'; error.value = postalCodeError; return }
   if (!accepted.value) { error.value = 'Demo sipariş koşullarını onaylayın.'; return }
   if (!cart.lines.length) { error.value = 'Sepetinde ürün bulunmuyor.'; return }
   busy.value = true
@@ -95,18 +113,37 @@ async function submit(): Promise<void> {
   try {
     let orderId = `demo-${Date.now()}`
     if (firebase && user) {
+      const { addDoc, collection, serverTimestamp } = await import('firebase/firestore/lite')
       if (saveAddress.value && !selectedAddressId.value) {
         const saved = await addDoc(collection(firebase.db, 'addresses'), { ...address, createdAt: serverTimestamp() })
         address.id = saved.id
       }
       const created = await addDoc(collection(firebase.db, 'orders'), {
-        userId: user.id, items: cart.lines, subtotal: total.value, address,
-        shippingMethod: shipping.value, paymentMethod: 'simulated', status: 'created', createdAt: serverTimestamp()
+        userId: user.id, items: cart.lines, subtotal: cart.subtotal, shippingCost: shippingCost.value,
+        total: total.value, address, shippingMethod: shipping.value,
+        paymentMethod: 'simulated', status: 'created', createdAt: serverTimestamp()
       })
       orderId = created.id
+    } else if (user) {
+      if (saveAddress.value && !selectedAddressId.value) {
+        const savedAddress: Address = { ...address, id: `demo-address-${crypto.randomUUID()}` }
+        savedAddresses.value = [...savedAddresses.value, savedAddress]
+        writeAccountData(user.id, 'addresses', savedAddresses.value)
+        address.id = savedAddress.id
+      }
+      const orders = readAccountData<Order[]>(user.id, 'orders', [])
+      const createdAt = new Date().toISOString()
+      const order: Order = {
+        id: `demo-${Date.now()}`, userId: user.id, items: [...cart.lines], subtotal: cart.subtotal,
+        shippingCost: shippingCost.value, total: total.value, shippingMethod: shipping.value,
+        address, status: 'created', createdAt
+      }
+      writeAccountData(user.id, 'orders', [...orders, order])
+      orderId = order.id
     }
-    sessionStorage.setItem('luna-demo-order', JSON.stringify({
-      id: orderId, name: address.fullName, email: email.value, total: total.value,
+    const confirmationKey = user ? `luna:order-confirmation:${encodeURIComponent(user.id)}` : 'luna:order-confirmation:guest'
+    sessionStorage.setItem(confirmationKey, JSON.stringify({
+        id: orderId, name: address.fullName, email: email.value, total: total.value,
       count: cart.itemCount, address, stored: Boolean(firebase && user)
     }))
     cart.clearCart()
@@ -131,8 +168,8 @@ async function submit(): Promise<void> {
         <FormField v-model="phone" label="Telefon" type="tel" required />
         <FormField v-model="addressLine" label="Açık adres" required />
         <div class="checkout-address-row"><FormField v-model="city" label="Şehir" required /><FormField v-model="district" label="İlçe" required /></div>
-        <FormField v-model="postalCode" label="Posta kodu" />
-        <UiCheckbox v-if="firebase && auth.user.value && !selectedAddressId" v-model="saveAddress" label="Bu adresi hesabıma kaydet" />
+          <FormField v-model="postalCode" label="Posta kodu" required digits-only inputmode="numeric" pattern="[0-9]{5}" :maxlength="5" />
+        <UiCheckbox v-if="auth.user.value && !selectedAddressId" v-model="saveAddress" label="Bu adresi hesabıma kaydet" />
       </template>
       <template v-else-if="step === 'shipping'">
         <UiSectionTitle title="Kargo yöntemi" subtitle="Kargo seçimi bu eğitim demosunda simüle edilir." />
@@ -149,7 +186,7 @@ async function submit(): Promise<void> {
     </form>
     <aside class="summary-card">
       <UiSectionTitle title="Sipariş özeti" />
-      <CartItem v-for="line in cart.lines" :key="line.product.id" :line="line" />
+      <CartItem v-for="line in cart.lines" :key="line.product.id" :line="line" readonly />
       <OrderRow label="Ürünler" :value="new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(cart.subtotal)" />
       <OrderRow label="Kargo" :value="shipping === 'express' ? '99 ₺' : 'Ücretsiz demo'" />
       <OrderRow label="Toplam" :value="formattedTotal" />

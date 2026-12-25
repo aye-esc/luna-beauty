@@ -3,11 +3,13 @@ const cart = useCartStore()
 const formatPrice = (amount: number) => new Intl.NumberFormat('tr-TR', {
   style: 'currency', currency: 'TRY', maximumFractionDigits: 0
 }).format(amount)
+function setQuantity(productId: string, quantity: number): void { cart.setQuantity(productId, quantity) }
+function remove(productId: string): void { cart.remove(productId) }
 </script>
 
 <template>
   <div v-if="cart.lines.length" class="cart-layout">
-    <div class="cart-list"><CartItem v-for="line in cart.lines" :key="line.product.id" :line="line" /></div>
+    <div class="cart-list"><CartItem v-for="line in cart.lines" :key="line.product.id" :line="line" @update-quantity="setQuantity(line.product.id, $event)" @remove="remove(line.product.id)" /></div>
     <aside class="summary-card">
       <UiSectionTitle title="Sipariş özeti" />
       <OrderRow label="Ürünler" :value="formatPrice(cart.subtotal)" />
