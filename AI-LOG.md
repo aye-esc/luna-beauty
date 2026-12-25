@@ -180,3 +180,17 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** The final generate run was performed with the Express API running and prerendered 280 routes. Updated the delivery report from the earlier API-unavailable 62-route result to this final result.
 
 **Checks:** Final API route smoke passed 13/13; final `npm.cmd run generate` succeeded and prerendered 280 routes. Nitro cache-driver resolution warning remains.
+
+
+## 24. 2026-12-25 — Purchase-gated reviews and profile/navigation fixes
+
+**Work:** Closed the service dropdown hover gap. The profile now shows the Auth display name and email, with an owner-scoped Firestore profile fallback. Checkout orders store purchased product IDs; review forms require a signed-in account and an eligible owned order, and review IDs are deterministic per order/product. Firestore rules validate the owned non-cancelled order and product list, deny review updates, and keep owner-only deletion. Existing review documents are untouched.
+
+**Checks:** Purchase eligibility and duplicate prevention tests passed 3/3. Frontend, server, and Vue TypeScript checks passed. Live Firebase rules/emulator and desktop/mobile browser interactions remain unverified. The checkout is simulated; rules cannot prove an actual payment.
+
+
+## 25. 2026-12-25 — Service dropdown hover continuity
+
+**Work:** Removed the 10px hover gap between the service trigger and dropdown so the pointer can move into the menu without closing it. The compact/mobile layout keeps using the separate service links in the mobile drawer.
+
+**Checks:** Vue TypeScript passed in the final check. No desktop/mobile browser interaction test was available.
