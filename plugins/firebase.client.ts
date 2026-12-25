@@ -1,6 +1,3 @@
-import { getApp, getApps, initializeApp } from 'firebase/app'
-import { getAuth, onAuthStateChanged } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
 import type { FirebaseClient } from '~/types/firebase'
 
 interface FirebaseRuntimeConfig {
@@ -12,7 +9,7 @@ interface FirebaseRuntimeConfig {
   appId: string
 }
 
-export default defineNuxtPlugin((nuxtApp) => {
+export default defineNuxtPlugin(async (nuxtApp) => {
   const config = useRuntimeConfig().public.firebase as FirebaseRuntimeConfig
   const required = [config.apiKey, config.authDomain, config.projectId, config.appId]
   if (required.some((value) => !value)) {
@@ -21,7 +18,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     return
   }
 
-  const app = getApps().length ? getApp() : initializeApp({
+  const [appModule, authModule, firestoreModule] = await Promise.all([
+    import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')
+  ])
+  const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp({
     apiKey: String(config.apiKey),
     authDomain: String(config.authDomain),
     projectId: String(config.projectId),
@@ -29,10 +29,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     messagingSenderId: String(config.messagingSenderId),
     appId: String(config.appId)
   })
-  const firebase: FirebaseClient = { app, auth: getAuth(app), db: getFirestore(app) }
-  const authStore = useAuthStore()
-  onAuthStateChanged(firebase.auth, (user) => {
-    authStore.setUser(user ? { id: user.uid, email: user.email ?? '', displayName: user.displayName } : null)
+  const firebase: FirebaseClient = {
+    app,
+    auth: authModule.getAuth(app),
+    db: firestoreModule.getFirestore(app)
+  }
+  authModule.onAuthStateChanged(firebase.auth, (user) => {
+    useAuthStore().setUser(user ? { id: user.uid, email: user.email ?? '', displayName: user.displayName } : null)
   })
   nuxtApp.provide('firebase', firebase)
 })

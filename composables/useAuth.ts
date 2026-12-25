@@ -1,6 +1,5 @@
-import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth'
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { storeToRefs } from 'pinia'
+import { normalizeDemoEmail } from './useAccountStorage'
 
 export function useAuth() {
   const store = useAuthStore()
@@ -9,35 +8,52 @@ export function useAuth() {
 
   async function signIn(email: string, password: string): Promise<string | undefined> {
     if (!firebase) return 'Firebase ayarı yok. Aşağıdaki demo giriş düğmesini kullanabilirsin.'
-    try { await signInWithEmailAndPassword(firebase.auth, email, password); return undefined }
+    try {
+      const { signInWithEmailAndPassword } = await import('firebase/auth')
+      await signInWithEmailAndPassword(firebase.auth, normalizeDemoEmail(email), password)
+      return undefined
+    }
     catch (error) { return authMessage(error) }
   }
 
   async function register(email: string, password: string, displayName: string): Promise<string | undefined> {
     if (!firebase) return 'Firebase ayarı yok. Aşağıdaki demo kayıt düğmesini kullanabilirsin.'
+    const normalizedEmail = normalizeDemoEmail(email)
     try {
-      const credential = await createUserWithEmailAndPassword(firebase.auth, email, password)
+      const [{ createUserWithEmailAndPassword, updateProfile }, { doc, serverTimestamp, setDoc }] = await Promise.all([import('firebase/auth'), import('firebase/firestore/lite')])
+      const credential = await createUserWithEmailAndPassword(firebase.auth, normalizedEmail, password)
       await updateProfile(credential.user, { displayName })
-      await setDoc(doc(firebase.db, 'users', credential.user.uid), { uid: credential.user.uid, email, displayName, createdAt: serverTimestamp() })
-      store.setUser({ id: credential.user.uid, email, displayName })
+      await setDoc(doc(firebase.db, 'users', credential.user.uid), { uid: credential.user.uid, email: normalizedEmail, displayName, createdAt: serverTimestamp() })
+      store.setUser({ id: credential.user.uid, email: normalizedEmail, displayName })
       return undefined
     } catch (error) { return authMessage(error) }
   }
 
   function startDemoSession(email: string, displayName = ''): void {
     if (firebase) return
-    const safeName = displayName.trim() || email.split('@')[0] || 'Demo kullanıcı'
-    store.setUser({ id: 'demo-local', email: email.trim(), displayName: safeName })
+    const normalizedEmail = normalizeDemoEmail(email)
+    const safeName = displayName.trim() || normalizedEmail.split('@')[0] || 'Demo kullanıcısı'
+    const id = `demo:${normalizedEmail}`
+    localStorage.setItem('luna-demo-session', JSON.stringify({ id, email: normalizedEmail, displayName: safeName }))
+    store.setUser({ id, email: normalizedEmail, displayName: safeName })
   }
 
   async function resetPassword(email: string): Promise<string | undefined> {
     if (!firebase) return 'Firebase ayarları bulunamadı. Parola sıfırlama servisi etkin değil.'
-    try { await sendPasswordResetEmail(firebase.auth, email); return undefined }
+    try {
+      const { sendPasswordResetEmail } = await import('firebase/auth')
+      await sendPasswordResetEmail(firebase.auth, normalizeDemoEmail(email))
+      return undefined
+    }
     catch (error) { return authMessage(error) }
   }
 
   async function logout(): Promise<void> {
-    if (firebase) await signOut(firebase.auth)
+    if (firebase) {
+      const { signOut } = await import('firebase/auth')
+      await signOut(firebase.auth)
+    }
+    else localStorage.removeItem('luna-demo-session')
     store.clearUser()
   }
 
