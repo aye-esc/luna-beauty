@@ -194,3 +194,10 @@ Bu günlük, Codex ile yapılan önemli çalışma adımlarını, çıktının d
 **Work:** Removed the 10px hover gap between the service trigger and dropdown so the pointer can move into the menu without closing it. The compact/mobile layout keeps using the separate service links in the mobile drawer.
 
 **Checks:** Vue TypeScript passed in the final check. No desktop/mobile browser interaction test was available.
+
+
+## 26. 2026-12-25 — Account profile identity display
+
+**Work:** The profile page now shows full name and email as separate labeled values. It uses Firebase Auth displayName first, then reads the matching UID-owned users/{uid} document when needed; demo profiles stay account-local. Registration already stores displayName on the Auth user and the UID-linked profile document, so existing registration data was left intact.
+
+**Checks:** TypeScript and Nuxt build passed. Firestore fallback could not be live-tested because the Firebase emulator/tooling is unavailable.
